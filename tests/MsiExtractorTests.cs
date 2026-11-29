@@ -355,7 +355,7 @@ public class MsiExtractorTests : IDisposable
         Assert.Contains("Exit code: 0", result.Diagnostic);
         Assert.Contains("Command line", result.Diagnostic);
         Assert.Contains(progress.Reports, r => r.Percent == 100);
-        // When real progress is unavailable, only Marquee and 100% are allowed; do not fabricate intermediate percentages
+        // When real progress is unavailable, only indeterminate state and 100% are allowed; do not fabricate intermediate percentages
         Assert.DoesNotContain(progress.Reports, r => r.Percent is > 0 and < 100);
     }
 

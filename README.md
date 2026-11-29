@@ -26,7 +26,7 @@ Progress uses one unified themed bar (phase label + percentage + detail text) fo
 engines. Each engine keeps its natural measurement unit: Inno Setup counts staged files
 against the `innoextract --list` entry count, MSI uses the `File` table row count as the
 denominator, and 7z reports bytes written via the archive callback. If a denominator
-cannot be read, the bar stays indeterminate (Marquee) instead of inventing a percentage.
+cannot be read, the bar stays indeterminate instead of inventing a percentage.
 Progress logs are throttled to one line every 5% regardless of the engine.
 
 NSIS installers skip the installer's runtime plugins and temporary files
@@ -48,7 +48,7 @@ on extracted executables, standard user privileges (`asInvoker`, no elevation),
 PerMonitorV2 DPI awareness and long-path support. The tool never runs anything it
 extracts.
 
-On failure, use **Copy diagnostic information** at the top right of the log to get
+On failure, use **Copy diagnostics** at the top right of the log to get
 the source path, engine, exit code / HRESULT, exceptions and warnings. Unhandled
 exceptions are also written to `%LOCALAPPDATA%\UnpackStation\crash.log`.
 

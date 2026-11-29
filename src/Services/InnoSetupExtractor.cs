@@ -239,7 +239,7 @@ public sealed class InnoSetupExtractor : IPackageExtractor
         }
         else
         {
-            diag.AppendLine("Could not read the Inno Setup entry count; progress stays indeterminate (Marquee)");
+            diag.AppendLine("Could not read the Inno Setup entry count; progress stays indeterminate");
         }
 
         var startInfo = new ProcessStartInfo(engine)

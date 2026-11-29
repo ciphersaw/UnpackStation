@@ -209,7 +209,7 @@ public sealed class MsiExtractor : IPackageExtractor
 
             // msiexec /a is a separate process, so the internal INSTALLMESSAGE_PROGRESS callback of Windows Installer cannot be obtained;
             // but it writes files into the staging directory one by one, so "files written to disk / File table entry count" is used as the real progress.
-            // If the denominator cannot be read, do not start polling; the progress bar stays Marquee and no percentage is fabricated.
+            // If the denominator cannot be read, do not start polling; the progress bar stays indeterminate and no percentage is fabricated.
             int? expectedFileCount = null;
             try
             {
@@ -229,7 +229,7 @@ public sealed class MsiExtractor : IPackageExtractor
             }
             else
             {
-                diag.AppendLine("Could not read the MSI File table entry count; progress stays indeterminate (Marquee)");
+                diag.AppendLine("Could not read the MSI File table entry count; progress stays indeterminate");
             }
 
             using var process = new Process { StartInfo = startInfo };

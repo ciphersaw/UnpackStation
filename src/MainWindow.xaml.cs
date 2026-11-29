@@ -3,27 +3,30 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using Microsoft.Win32;
 using UnpackStation.ViewModels;
+using Wpf.Ui.Extensions;
 
 namespace UnpackStation;
 
 /// <summary>Main window: only translates UI events into ViewModel calls; no business logic here.</summary>
-public partial class MainWindow : Window
+public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
-    private static readonly SolidColorBrush HighlightBrush = new(Color.FromRgb(0x00, 0x78, 0xD4));
-    private Brush? _normalBorderBrush;
+    private readonly Wpf.Ui.SnackbarService _snackbar = new();
 
     private MainViewModel ViewModel => (MainViewModel)DataContext;
 
     public MainWindow()
     {
+        Wpf.Ui.Appearance.SystemThemeWatcher.Watch(this);
         InitializeComponent();
+        Closed += (_, _) => Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
+
+        _snackbar.SetSnackbarPresenter(RootSnackbarPresenter);
 
         var vm = new MainViewModel();
         vm.NoticeRequested += message =>
-            MessageBox.Show(this, message, "UnpackStation", MessageBoxButton.OK, MessageBoxImage.Information);
+            _snackbar.Show("UnpackStation", message, Wpf.Ui.Controls.ControlAppearance.Caution, TimeSpan.FromSeconds(6));
         vm.OpenOutputRequested += path =>
         {
             try
@@ -64,7 +67,6 @@ public partial class MainWindow : Window
         };
         DataContext = vm;
 
-        _normalBorderBrush = DropZone.BorderBrush;
         vm.AppendLog(
             "UnpackStation started. Inno Setup uses innoextract, other exe files use 7z.dll, msi uses msiexec /a for extraction;");
         vm.AppendLog("Path traversal checks, decompression bomb protection, and Mark of the Web tagging for executables are enabled.");
@@ -75,7 +77,7 @@ public partial class MainWindow : Window
         if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
-            DropZone.BorderBrush = HighlightBrush;
+            DropZone.SetResourceReference(Border.BorderBrushProperty, "SystemAccentColorPrimaryBrush");
         }
         else
         {
@@ -89,13 +91,13 @@ public partial class MainWindow : Window
 
     private void DropZone_DragLeave(object sender, DragEventArgs e)
     {
-        DropZone.BorderBrush = _normalBorderBrush;
+        DropZone.ClearValue(Border.BorderBrushProperty);
         e.Handled = true;
     }
 
     private void DropZone_Drop(object sender, DragEventArgs e)
     {
-        DropZone.BorderBrush = _normalBorderBrush;
+        DropZone.ClearValue(Border.BorderBrushProperty);
         if (!e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             return;

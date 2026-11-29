@@ -76,7 +76,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Log text, accumulated with a StringBuilder to avoid memory churn from line-by-line concatenation.</summary>
     public string LogText => _logBuilder.ToString();
 
-    /// <summary>The most recent diagnostic information, used by the "Copy diagnostic information" button.</summary>
+    /// <summary>The most recent diagnostic information, used by the "Copy diagnostics" button.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CopyDiagnosticCommand))]
     private string lastDiagnostic = string.Empty;
@@ -456,7 +456,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (report.Percent < 0)
         {
-            // When progress cannot be determined, the bar uses Marquee; do not fabricate a percentage
+            // When progress cannot be determined, the bar stays indeterminate; do not fabricate a percentage
             IsProgressIndeterminate = true;
             ProgressText = "—";
         }

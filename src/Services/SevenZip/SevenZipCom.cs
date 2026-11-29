@@ -352,7 +352,7 @@ internal sealed class ExtractCallback : IArchiveExtractCallback, IDisposable
         }
         else
         {
-            // When the total size is unknown, do not fabricate a percentage; let the UI use Marquee
+            // When the total size is unknown, do not fabricate a percentage; let the UI use indeterminate mode
             _progress.Report(new ExtractionProgress(-1, ExtractionStage.Extracting, "Byte size unknown"));
         }
 

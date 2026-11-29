@@ -1,6 +1,6 @@
 namespace UnpackStation.Models;
 
-/// <summary>The result of one extraction. ErrorMessage is shown to the user; Diagnostic is for "Copy diagnostic information".</summary>
+/// <summary>The result of one extraction. ErrorMessage is shown to the user; Diagnostic is for "Copy diagnostics".</summary>
 public record ExtractResult(
     bool Success,
     string OutputDir,

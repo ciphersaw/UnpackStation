@@ -5,12 +5,8 @@ using System.Windows.Media;
 
 namespace UnpackStation;
 
-/// <summary>
-/// Report window for global unhandled exceptions: besides avoiding silent crashes and writing the exception to crash.log,
-/// it lets the user copy the full diagnostic information with one click (the "Copy diagnostic information" feature in requirement §6).
-/// The UI is built directly in code to avoid introducing XAML for a purely presentational dialog.
-/// </summary>
-public sealed class CrashReportWindow : Window
+/// <summary>Report window for unhandled exceptions with copyable diagnostics.</summary>
+public sealed class CrashReportWindow : Wpf.Ui.Controls.FluentWindow
 {
     private readonly string _diagnostic;
 
@@ -18,29 +14,37 @@ public sealed class CrashReportWindow : Window
     {
         _diagnostic = diagnostic;
         Title = "UnpackStation - An unhandled exception occurred";
-        Width = 660;
-        Height = 440;
+        Width = 680;
+        Height = 460;
         MinWidth = 520;
         MinHeight = 340;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Background = SystemColors.ControlBrush;
+        ExtendsContentIntoTitleBar = true;
+        WindowBackdropType = Wpf.Ui.Controls.WindowBackdropType.Auto;
+        SetResourceReference(BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
 
         var grid = new Grid { Margin = new Thickness(16) };
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        var title = new TextBlock
+        var titleBar = new Wpf.Ui.Controls.TitleBar { Title = Title };
+        Grid.SetRow(titleBar, 0);
+        grid.Children.Add(titleBar);
+
+        var header = new Wpf.Ui.Controls.TextBlock
         {
             Text = message,
-            FontSize = 15,
+            FontSize = 16,
             FontWeight = FontWeights.SemiBold,
-            Margin = new Thickness(0, 0, 0, 6)
+            Margin = new Thickness(0, 8, 0, 12)
         };
-        Grid.SetRow(title, 0);
-        grid.Children.Add(title);
+        header.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+        Grid.SetRow(header, 1);
+        grid.Children.Add(header);
 
-        var box = new TextBox
+        var box = new Wpf.Ui.Controls.TextBox
         {
             Text = diagnostic,
             IsReadOnly = true,
@@ -48,21 +52,27 @@ public sealed class CrashReportWindow : Window
             FontFamily = new FontFamily("Consolas"),
             FontSize = 12,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Background = SystemColors.ControlLightLightBrush,
-            Margin = new Thickness(0, 8, 0, 0)
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
         };
-        Grid.SetRow(box, 1);
+        box.SetResourceReference(TextBox.BackgroundProperty, "ControlFillColorDefaultBrush");
+        box.SetResourceReference(TextBox.ForegroundProperty, "TextFillColorPrimaryBrush");
+        box.SetResourceReference(TextBox.BorderBrushProperty, "ControlStrongStrokeColorDefaultBrush");
+        Grid.SetRow(box, 2);
         grid.Children.Add(box);
 
         var buttons = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 14, 0, 0)
+            Margin = new Thickness(0, 16, 0, 0)
         };
 
-        var copy = new Button { Content = "Copy diagnostic information", Width = 130, Height = 30 };
+        var copy = new Wpf.Ui.Controls.Button
+        {
+            Content = "Copy diagnostic information",
+            Width = 190,
+            Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Copy24 }
+        };
         copy.Click += (_, _) =>
         {
             try
@@ -78,12 +88,18 @@ public sealed class CrashReportWindow : Window
             }
         };
 
-        var close = new Button { Content = "OK", Width = 80, Height = 30, Margin = new Thickness(12, 0, 0, 0) };
+        var close = new Wpf.Ui.Controls.Button
+        {
+            Content = "OK",
+            Width = 90,
+            Margin = new Thickness(10, 0, 0, 0),
+            Appearance = Wpf.Ui.Controls.ControlAppearance.Primary
+        };
         close.Click += (_, _) => Close();
 
         buttons.Children.Add(copy);
         buttons.Children.Add(close);
-        Grid.SetRow(buttons, 2);
+        Grid.SetRow(buttons, 3);
         grid.Children.Add(buttons);
 
         Content = grid;
