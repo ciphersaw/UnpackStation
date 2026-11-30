@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace UnpackStation;
 
@@ -14,6 +15,7 @@ public sealed class CrashReportWindow : Wpf.Ui.Controls.FluentWindow
     {
         _diagnostic = diagnostic;
         Title = "UnpackStation - An unhandled exception occurred";
+        Icon = new BitmapImage(new Uri("pack://application:,,,/Assets/Icons/AppIcon-256.png"));
         Width = 680;
         Height = 460;
         MinWidth = 520;
@@ -29,7 +31,12 @@ public sealed class CrashReportWindow : Wpf.Ui.Controls.FluentWindow
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        var titleBar = new Wpf.Ui.Controls.TitleBar { Title = Title };
+        var titleBar = new Wpf.Ui.Controls.TitleBar { Title = Title, FontSize = 14 };
+        titleBar.Icon = new Wpf.Ui.Controls.ImageIcon
+        {
+            Source = new BitmapImage(new Uri("pack://application:,,,/Assets/Icons/AppIcon-256.png")),
+            Margin = new Thickness(0, 0, -6, 0)
+        };
         Grid.SetRow(titleBar, 0);
         grid.Children.Add(titleBar);
 

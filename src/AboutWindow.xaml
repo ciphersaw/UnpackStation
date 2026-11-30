@@ -6,6 +6,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  mc:Ignorable="d"
                  Title="About UnpackStation"
+                 Icon="pack://application:,,,/Assets/Icons/AppIcon-256.png"
                  Width="640" Height="520"
                  MinWidth="480" MinHeight="380"
                  WindowStartupLocation="CenterOwner"
@@ -20,7 +21,11 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="About UnpackStation" />
+        <ui:TitleBar Grid.Row="0" Title="About UnpackStation" FontSize="14">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/Icons/AppIcon-256.png" Margin="0,0,-6,0" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
 
         <Grid Grid.Row="1" Margin="20,4,20,20">
             <Grid.RowDefinitions>

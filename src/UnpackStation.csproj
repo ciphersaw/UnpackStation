@@ -12,11 +12,18 @@
     <PlatformTarget>x64</PlatformTarget>
     <!-- asInvoker, PerMonitorV2 DPI awareness and long-path support -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Icons\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The ICO is baked into the exe; the PNG is used by Window.Icon for crisp title bars. -->
+    <None Remove="Assets\Icons\AppIcon-256.png" />
+    <Resource Include="Assets\Icons\AppIcon-256.png" />
   </ItemGroup>
 
   <ItemGroup>

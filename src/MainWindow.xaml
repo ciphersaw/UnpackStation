@@ -6,6 +6,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  mc:Ignorable="d"
                  Title="UnpackStation"
+                 Icon="pack://application:,,,/Assets/Icons/AppIcon-256.png"
                  Width="980" Height="700"
                  MinWidth="800" MinHeight="640"
                  WindowStartupLocation="CenterScreen"
@@ -19,7 +20,11 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="UnpackStation" />
+        <ui:TitleBar Grid.Row="0" Title="UnpackStation" FontSize="14">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/Icons/AppIcon-256.png" Margin="0,0,-6,0" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
 
         <Grid Grid.Row="1" Margin="20,4,20,20">
             <Grid.RowDefinitions>
@@ -51,10 +56,10 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Border Width="40" Height="40" CornerRadius="8"
+                    <Border Width="36" Height="36" CornerRadius="8"
                             Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                             VerticalAlignment="Center">
-                        <ui:SymbolIcon Symbol="FolderOpen24" FontSize="20"
+                        <ui:SymbolIcon Symbol="FolderOpen24" FontSize="18"
                                        Foreground="{DynamicResource SystemAccentColorPrimaryBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -98,7 +103,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <ui:TextBlock Text="Package details" FontSize="15" FontWeight="SemiBold"
+                            <ui:TextBlock Text="Package details" FontSize="14" FontWeight="SemiBold"
                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             <ui:TextBlock Text="Format, engine and install metadata detected from the selected file"
                                           Style="{StaticResource CaptionStyle}" Margin="0,3,0,0" />
