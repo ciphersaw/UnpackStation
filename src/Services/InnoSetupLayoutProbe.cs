@@ -7,8 +7,6 @@ namespace UnpackStation.Services;
 /// </summary>
 internal static class InnoSetupLayoutProbe
 {
-    private const int MaxEntries = 512;
-
     internal static ArchiveLayoutInfo? TryProbe(string exePath, CancellationToken ct) =>
         Parse(ListEntries(exePath, ct));
 
@@ -59,7 +57,10 @@ internal static class InnoSetupLayoutProbe
         var firstSegments = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var rootLevelFiles = 0;
         var validEntries = 0;
-        foreach (var path in paths.Take(MaxEntries))
+        // innoextract already produced the full list in memory. Scan every entry: a package can
+        // place another top-level directory after hundreds of files, and stopping at an arbitrary
+        // prefix would falsely report a single top-level directory.
+        foreach (var path in paths)
         {
             var separator = path.IndexOf('\\');
             if (separator < 0)

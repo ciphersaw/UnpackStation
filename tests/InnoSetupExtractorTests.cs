@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnpackStation.Services;
 using Xunit;
@@ -104,6 +105,35 @@ public class InnoSetupExtractorTests : IDisposable
         Assert.NotNull(layout);
         Assert.False(layout.HasSingleTopLevelDirectory);
         Assert.Equal(2, layout.InspectedEntryCount);
+    }
+
+    [Fact]
+    public void LayoutProbe_ScansEntriesBeyondFirst512()
+    {
+        var output = string.Join("\r\n", Enumerable.Range(0, 512)
+            .Select(i => $@"code$GetDestDir\file{i}.bin")
+            .Append(@"app\late.exe"));
+
+        var layout = InnoSetupLayoutProbe.Parse(output);
+
+        Assert.NotNull(layout);
+        Assert.False(layout.HasSingleTopLevelDirectory, "A late app\\ entry must not be missed");
+        Assert.Null(layout.TopLevelName);
+        Assert.Equal(513, layout.InspectedEntryCount);
+    }
+
+    [Fact]
+    public void LayoutProbe_StillDetectsSingleTopLevelWhenAllEntriesShareIt()
+    {
+        var output = string.Join("\r\n", Enumerable.Range(0, 600)
+            .Select(i => $@"MyTool\sub\file{i}.bin"));
+
+        var layout = InnoSetupLayoutProbe.Parse(output);
+
+        Assert.NotNull(layout);
+        Assert.True(layout.HasSingleTopLevelDirectory);
+        Assert.Equal("MyTool", layout.TopLevelName);
+        Assert.Equal(600, layout.InspectedEntryCount);
     }
 
     [Fact]
