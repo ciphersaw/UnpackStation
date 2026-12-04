@@ -120,6 +120,12 @@ Explain the **motivation** for the change — _why_ it was made. Include a compa
 of the previous behavior with the new behavior when it helps illustrate the impact.
 Do not merely repeat the summary.
 
+The body may be a single paragraph or multiple paragraphs separated by blank lines.
+Split it when the motivation and the resulting behavior are distinct enough that
+separate paragraphs improve readability; do not force a split for short bodies.
+With `git commit -m`, pass one `-m` per paragraph so git inserts the blank lines
+automatically.
+
 #### 3.4 Footer
 
 The footer contains information about breaking changes, deprecations, and references
