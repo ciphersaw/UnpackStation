@@ -87,9 +87,9 @@ by its full path in every command below, for example
 ## Build, run, test and publish
 
 All commands below are run from the repository root and assume the .NET 10 SDK is
-available as `dotnet` (see **Prerequisites** above). Every build copies `engines/`
-into the output directory, so both `7z.dll` and `innoextract.exe` resolve from
-`AppContext.BaseDirectory` in the Debug and published layouts.
+available as `dotnet` (see **Prerequisites** above). Default builds copy `engines/`
+beside the exe; the single-exe release embeds the engines instead. `EngineFiles` resolves
+both layouts.
 
 ### `dotnet run` -- develop and launch
 
@@ -128,56 +128,33 @@ described under **Tests** below.
 
 ### `dotnet publish` -- produce the release
 
-```bash
-dotnet publish src/UnpackStation.csproj -c Release -r win-x64 --self-contained true -o publish
-```
+Two self-contained win-x64 releases are supported. `PackRelease.cs` publishes and
+packages them into zips under `dist/`; each zip contains `UnpackStation.exe` at the
+root.
 
-Produces the self-contained win-x64 build in `publish/`; the target machine needs
-no .NET runtime. This is the only supported release route -- use `run`, `build`
-and `test` during development instead. `publish/` is the final runnable directory.
-Copy the whole folder, not just the exe:
+| Mode | Command | Artifact |
+|---|---|---|
+| Portable (default) | `dotnet run PackRelease.cs` | `dist/UnpackStation-win-x64-portable.zip` |
+| Single exe | `dotnet run PackRelease.cs -- --mode single` | `dist/UnpackStation-win-x64-single.zip` |
+| Both | `dotnet run PackRelease.cs -- --mode all` | both zips above |
 
-```text
-publish/
-├─ UnpackStation.exe                  # double-click entry point
-├─ hostfxr.dll / coreclr.dll / ...    # .NET runtime, next to the exe
-├─ UnpackStation.dll / *.dll          # app and WPF assemblies
-├─ <language resource folders>/       # satellite resource assemblies
-├─ engines/7z/
-│  ├─ License.txt                     # 7-Zip LGPL license text
-│  └─ x64/7z.dll                      # 7-Zip engine
-└─ engines/innoextract/
-   ├─ LICENSE.txt                     # innoextract zlib/libpng license
-   └─ x64/innoextract.exe             # Inno Setup extraction engine
-```
-
-To produce the distributable zip, run the packaging script:
+`--single-file` and `--all` are aliases for `--mode single` and `--mode all`. Each mode
+auto-publishes into `publish-portable/` or `publish-single/` when that directory is
+missing; a custom publish directory must already exist. `--mode all` uses the default
+paths for both layouts. To override paths in a single layout:
 
 ```bash
-dotnet run PackRelease.cs
+dotnet run PackRelease.cs -- --mode portable <publishDir> <outputZip>
+dotnet run PackRelease.cs -- --mode single <publishDir> <outputZip>
 ```
 
-If `publish/` does not exist yet, the script first runs the `dotnet publish` command above
-automatically; if it exists, the current output is reused. `PackRelease.cs` is a single-file
-app run by the .NET 10 SDK already needed to build this project. It uses only BCL APIs, so
-there is no dependency on 7-Zip, a PowerShell execution policy or a machine-specific install
-path. The script checks that `publish/` is complete, writes explicit directory entries,
-replaces any previous zip and verifies that the archive root contains `UnpackStation.exe`,
-both licenses and both engines with no `publish/` prefix. Use
-`dotnet run PackRelease.cs -- <publishDir> <outputZip>` to override the paths; a custom
-publish directory must already exist and is never auto-generated.
-
-`dist/UnpackStation-win-x64.zip` is the resulting artifact (about 66 MiB with both
-extraction engines; exact file/folder counts depend on the publish output); both
-`publish/` and `dist/` are build output and are ignored by git, and the zip name
-carries no version number.
-
-`7z.dll` must stay at `engines/7z/x64/7z.dll` and `innoextract.exe` at
-`engines/innoextract/x64/innoextract.exe` relative to the exe (the app resolves
-both from `AppContext.BaseDirectory`). Running the published app needs no COM
-registration and no installed 7-Zip -- the engines are bundled and can be replaced
-as their licenses allow. Only x64 engines are shipped, so the project is pinned to
-`<PlatformTarget>x64</PlatformTarget>`.
+In the portable layout, `7z.dll` and `innoextract.exe` stay under `engines/...` beside
+the exe and can be replaced as their licenses allow. In the single-exe layout they are
+embedded and released on first use to
+`%LOCALAPPDATA%\UnpackStation\runtime\<hash>\engines\...`, verified by SHA-256 and reused
+by later runs. Only x64 engines are shipped, so the project is pinned to
+`<PlatformTarget>x64</PlatformTarget>`. `dist/`, `publish-portable/` and `publish-single/`
+are build output and are ignored by git.
 
 ## Tests
 

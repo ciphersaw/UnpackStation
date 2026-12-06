@@ -12,15 +12,13 @@ internal static class SevenZipNative
     // The IInArchive interface id in the 7-Zip SDK
     internal static readonly Guid IidInArchive = new("23170F69-40C1-278A-0000-000600600000");
 
-    private const string RelativeDllPath = @"engines\7z\x64\7z.dll";
-
     private static readonly object Sync = new();
     private static IntPtr _libraryHandle;
     private static CreateObjectDelegate? _createObject;
     private static GetNumberOfFormatsDelegate? _getNumberOfFormats;
     private static GetHandlerProperty2Delegate? _getHandlerProperty2;
 
-    internal static string LibraryPath => Path.Combine(AppContext.BaseDirectory, RelativeDllPath);
+    internal static string LibraryPath => EngineFiles.GetPath(EngineFiles.SevenZipRelativePath);
 
     internal static void EnsureLoaded()
     {

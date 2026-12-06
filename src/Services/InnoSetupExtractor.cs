@@ -51,8 +51,7 @@ public sealed class InnoSetupExtractor : IPackageExtractor
         return Task.Run(() => ExtractCore(sourcePath, outputDir, progress, ct));
     }
 
-    internal static string EnginePath => Path.Combine(
-        AppContext.BaseDirectory, "engines", "innoextract", "x64", "innoextract.exe");
+    internal static string EnginePath => EngineFiles.GetPath(EngineFiles.InnoExtractRelativePath);
 
     /// <summary>True when the file carries an Inno Setup setup-data marker in the first or last scan window.</summary>
     internal static bool ContainsSignature(string filePath)

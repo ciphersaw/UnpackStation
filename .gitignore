@@ -20,7 +20,8 @@ TestResults/
 *.log
 
 # Final binaries and release artifacts
-/publish/
+/publish-portable/
+/publish-single/
 /release/
 /dist/
 *.exe

@@ -31,16 +31,33 @@
     <InternalsVisibleTo Include="UnpackStation.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!--
-      Ship 7z.dll and the LGPL license under engines/7z/ next to the executable.
-      SevenZipNative resolves the path from AppContext.BaseDirectory, which points
-      at the exe directory after publishing. Keeping the engine as an external dll
-      also follows the usual LGPL dynamic-linking practice and lets users replace it.
-    -->
+  <!--
+    Default layout: engines stay next to the exe and can be replaced by users.
+    EngineFiles resolves them from AppContext.BaseDirectory in this mode.
+  -->
+  <ItemGroup Condition="'$(EmbedEngines)' != 'true'">
     <None Update="engines\**\*"
           CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Single-exe layout: the same bytes are embedded as resources and released by
+    EngineFiles into %LOCALAPPDATA%\UnpackStation\runtime\<hash> on first use.
+    They are not copied beside the exe in this mode.
+  -->
+  <ItemGroup Condition="'$(EmbedEngines)' == 'true'">
+    <None Update="engines\**\*"
+          CopyToOutputDirectory="Never"
+          CopyToPublishDirectory="Never" />
+    <EmbeddedResource Include="engines\7z\License.txt"
+                      LogicalName="UnpackStation.Engines.engines.7z.License.txt" />
+    <EmbeddedResource Include="engines\7z\x64\7z.dll"
+                      LogicalName="UnpackStation.Engines.engines.7z.x64.7z.dll" />
+    <EmbeddedResource Include="engines\innoextract\LICENSE.txt"
+                      LogicalName="UnpackStation.Engines.engines.innoextract.LICENSE.txt" />
+    <EmbeddedResource Include="engines\innoextract\x64\innoextract.exe"
+                      LogicalName="UnpackStation.Engines.engines.innoextract.x64.innoextract.exe" />
   </ItemGroup>
 
 </Project>
