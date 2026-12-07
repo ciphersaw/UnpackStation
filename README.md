@@ -139,9 +139,10 @@ root.
 | Both | `dotnet run PackRelease.cs -- --mode all` | both zips above |
 
 `--single-file` and `--all` are aliases for `--mode single` and `--mode all`. Each mode
-auto-publishes into `publish-portable/` or `publish-single/` when that directory is
-missing; a custom publish directory must already exist. `--mode all` uses the default
-paths for both layouts. To override paths in a single layout:
+always republishes into `publish-portable/` or `publish-single/`, deleting any previous
+output first, so a zip can never contain a stale executable. A custom publish directory
+must already exist and is packaged as-is. `--mode all` uses the default paths for both
+layouts. To override paths in a single layout:
 
 ```bash
 dotnet run PackRelease.cs -- --mode portable <publishDir> <outputZip>

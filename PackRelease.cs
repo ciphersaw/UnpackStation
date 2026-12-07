@@ -8,6 +8,9 @@
 //   dotnet run PackRelease.cs -- --mode single <dir> <zip>
 //
 // --mode accepts portable|single|all. --single-file and --all are aliases.
+// The default publish directories are always rebuilt from source, so a zip never
+// contains a stale executable; a caller-supplied directory must already exist and
+// is packaged as-is.
 // Uses only the .NET SDK that builds this project: no 7-Zip, no PowerShell
 // script execution policy, no third-party tool and no machine-specific path.
 
@@ -115,22 +118,29 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
             "engines/innoextract/x64/innoextract.exe"
         };
 
-    // A caller-supplied publish directory is never auto-generated: its layout is the caller's responsibility.
-    if (!Directory.Exists(publishDir))
+    // The default publish directories are always rebuilt from source. Reusing an existing
+    // directory would silently package a stale executable, for example one that still carries
+    // the previous application icon. A caller-supplied publish directory is never auto-generated:
+    // its layout is the caller's responsibility.
+    if (autoPublish)
     {
-        if (!autoPublish)
+        if (Directory.Exists(publishDir))
         {
-            Console.Error.WriteLine("Publish directory not found: " + Path.GetFullPath(publishDir));
-            return 1;
+            Console.WriteLine("Removing previous publish output: " + Path.GetFullPath(publishDir));
+            Directory.Delete(publishDir, recursive: true);
         }
 
-        Console.WriteLine("Publish directory not found; publishing " +
-                          (singleFile ? "single-file" : "portable") + " build …");
+        Console.WriteLine("Publishing " + (singleFile ? "single-file" : "portable") + " build …");
         int publishExitCode = await PublishAsync(singleFile, publishDir);
         if (publishExitCode != 0)
         {
             return publishExitCode;
         }
+    }
+    else if (!Directory.Exists(publishDir))
+    {
+        Console.Error.WriteLine("Publish directory not found: " + Path.GetFullPath(publishDir));
+        return 1;
     }
 
     foreach (string item in required)
