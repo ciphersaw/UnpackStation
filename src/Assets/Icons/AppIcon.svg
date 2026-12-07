@@ -24,31 +24,36 @@
     <ellipse cx="120" cy="72" rx="230" ry="170" fill="#FFFFFF" opacity="0.10" filter="url(#glow)"/>
     <rect x="64" y="64" width="384" height="384" rx="96" fill="url(#plate)"/>
 
-    <g transform="translate(0 10)" fill="none" stroke="#004578" stroke-opacity="0.35" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)">
-      <path d="M128 220C200 260 108 328 164 364"/>
-      <path d="M180 388Q256 420 332 388"/>
-      <path d="M348 364C404 328 312 260 384 220"/>
-      <path d="M256 298V94"/>
-      <path d="M198 157L256 94L314 157"/>
+    <g transform="translate(0 10)" filter="url(#shadow)" fill="none" stroke="#004578" stroke-opacity="0.35" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194.6 141.6L115.6 177.8L145 220.3L217 184.1"/>
+      <path d="M317.4 141.6L396.4 177.8L367 220.3L295 184.1"/>
+      <path d="M145 220.3L114.5 261.2L216.8 309.6L248.2 269.5Z"/>
+      <path d="M367 220.3L397.5 261.2L295.2 309.6L263.8 269.5Z"/>
+      <path d="M145 311.9V337.3Q145 357.2 170.8 369.5L256 410.1"/>
+      <path d="M367 311.9V337.3Q367 357.2 341.2 369.5L256 410.1"/>
+      <path d="M256 312.3V410.1"/>
     </g>
 
-    <g fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M256 298V94"/>
-      <path d="M198 157L256 94L314 157"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194.6 141.6L115.6 177.8L145 220.3L217 184.1"/>
+      <path d="M317.4 141.6L396.4 177.8L367 220.3L295 184.1"/>
+      <path d="M145 220.3L114.5 261.2L216.8 309.6L248.2 269.5Z"/>
+      <path d="M367 220.3L397.5 261.2L295.2 309.6L263.8 269.5Z"/>
+      <path d="M145 311.9V337.3Q145 357.2 170.8 369.5L256 410.1"/>
+      <path d="M367 311.9V337.3Q367 357.2 341.2 369.5L256 410.1"/>
+      <path d="M256 312.3V410.1"/>
+      <path d="M256 135.7V226.9" stroke-width="28"/>
     </g>
+    <path d="M249.4 96.1A7.8 7.8 0 0 1 262.6 96.1L292.9 143.8A8.4 8.4 0 0 1 285.8 156.7L226.2 156.7A8.4 8.4 0 0 1 219.1 143.8Z" fill="#FFFFFF"/>
 
-    <g fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M128 220C200 260 108 328 164 364"/>
-      <path d="M180 388Q256 420 332 388"/>
-      <path d="M348 364C404 328 312 260 384 220"/>
-    </g>
-
-    <g transform="translate(-1 -2)" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M256 298V94"/>
-      <path d="M198 157L256 94L314 157"/>
-      <path d="M128 220C200 260 108 328 164 364"/>
-      <path d="M180 388Q256 420 332 388"/>
-      <path d="M348 364C404 328 312 260 384 220"/>
+    <g transform="translate(-1 -2)" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194.6 141.6L115.6 177.8L145 220.3L217 184.1"/>
+      <path d="M317.4 141.6L396.4 177.8L367 220.3L295 184.1"/>
+      <path d="M145 220.3L114.5 261.2L216.8 309.6L248.2 269.5Z"/>
+      <path d="M367 220.3L397.5 261.2L295.2 309.6L263.8 269.5Z"/>
+      <path d="M145 311.9V337.3Q145 357.2 170.8 369.5L256 410.1"/>
+      <path d="M367 311.9V337.3Q367 357.2 341.2 369.5L256 410.1"/>
+      <path d="M256 312.3V410.1"/>
     </g>
   </g>
 </svg>
