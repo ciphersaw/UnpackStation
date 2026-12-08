@@ -1,7 +1,29 @@
-# UnpackStation
+<div align="center">
 
-A portable Windows tool that **extracts** installer packages into a chosen directory
-without ever running the installer.
+<img src="docs/assets/UnpackStation-banner.png" alt="UnpackStation" width="1200" />
+
+**Extract Windows installers to a chosen directory without running setup.**
+
+Portable WPF tool for Inno Setup, MSI, NSIS, CAB SFX and archives — no installation,
+no admin rights, nothing extracted is ever executed.
+
+[![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows_x64-0078D6?style=flat-square&logo=windows&logoColor=white)](#build-run-test-and-publish)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![Portable](https://img.shields.io/badge/Portable-self--contained-2EA44F?style=flat-square)](#build-run-test-and-publish)
+[![Engines](https://img.shields.io/badge/Engines-Inno%20Setup%20%7C%20MSI%20%7C%207z-6F42C1?style=flat-square)](#overview)
+[![No execution](https://img.shields.io/badge/Installer%20execution-never-EA4C38?style=flat-square)](#overview)
+[![Stars](https://img.shields.io/github/stars/ciphersaw/UnpackStation?style=flat-square&logo=github)](https://github.com/ciphersaw/UnpackStation/stargazers)
+[![GitHub](https://img.shields.io/badge/GitHub-ciphersaw%2FUnpackStation-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/ciphersaw/UnpackStation)
+
+[Overview](#overview) · [Usage](#usage) · [Prerequisites](#prerequisites-the-net-10-sdk) · [Build & test](#build-run-test-and-publish) · [Tests](#tests) · [License notices](#license-notices)
+
+</div>
+
+---
+
+## Overview
+
+Supported package formats and how they are handled:
 
 - `.exe` packages: Inno Setup installers are detected by their `Inno Setup Setup Data`
   signature and extracted with the bundled `engines/innoextract/x64/innoextract.exe`
