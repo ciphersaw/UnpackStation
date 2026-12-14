@@ -1,20 +1,35 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using UnpackStation.Localization;
 using UnpackStation.Models;
 using UnpackStation.Services;
 
 namespace UnpackStation.ViewModels;
 
 /// <summary>Main window state and commands. Depends only on Services and references no UI types.</summary>
-public partial class MainViewModel : ObservableObject
+public partial class MainViewModel : ObservableObject, IDisposable
 {
+    private const string EnglishWarningPrefix = "Warning: ";
+    private const string RestartRequiredDetail =
+        "Warning: the system indicates a restart is required to finish configuration, but the files have been extracted.";
+
+    private static readonly Regex FileCountDetail = new(@"^(\d+) / (\d+) files$");
+    private static readonly Regex FilesDetail = new(@"^(\d+) files$");
+    private static readonly Regex IdentifiedFormatDetail = new(@"^Identified as a (.+) installer package$");
+
     private readonly StringBuilder _logBuilder = new();
     private CancellationTokenSource? _cts;
     private int _lastProgressBucket = -1;
     private string _lastStatusMessage = string.Empty;
+    private string _stageKey = "Stage_Ready";
+    private string _statusKey = "Status_Ready";
+    private object?[] _statusArgs = [];
+    private string? _rawStatus;
+    private long _fileSize = -1;
 
     // After a file is selected, the package layout is read asynchronously; generation discards stale results from a previously selected file
     private int _sourceGeneration;
@@ -29,14 +44,12 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DropZoneText))]
-    private string fileInfoText = "No file selected";
+    private string fileInfoText = string.Empty;
 
     [ObservableProperty] private string outputDir = string.Empty;
     [ObservableProperty] private int progressValue;
     [ObservableProperty] private bool isProgressIndeterminate;
     [ObservableProperty] private string progressText = "—";
-    [ObservableProperty] private string stageText = "Ready";
-    [ObservableProperty] private string statusText = "Ready";
 
     // Structured package properties shown in the info card instead of raw log text
     [ObservableProperty] private string packageFormat = "—";
@@ -56,6 +69,12 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(OpenOutputCommand))]
     private bool canOpenOutput;
 
+    public MainViewModel()
+    {
+        FileInfoText = LanguageText.Get("FileInfo_None");
+        LanguageService.Instance.LanguageChanged += OnLanguageChanged;
+    }
+
     /// <summary>Raised when the UI needs to show a notice, so the ViewModel does not reference MessageBox directly.</summary>
     public event Action<string>? NoticeRequested;
 
@@ -67,8 +86,15 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>Prompt shown before a file is selected, then the file path and size.</summary>
     public string DropZoneText => SourcePath is null
-        ? "Drop an installer package here, or click to choose a file"
+        ? LanguageText.Get("Main_DropZone_Prompt")
         : FileInfoText;
+
+    /// <summary>Current stage label, re-evaluated whenever the UI language changes.</summary>
+    public string StageText => LanguageText.Get(_stageKey);
+
+    /// <summary>Current short status; empty while no status needs to be shown.</summary>
+    public string StatusText => _rawStatus ??
+        (_statusKey.Length == 0 ? string.Empty : LanguageText.Get(_statusKey, _statusArgs));
 
     /// <summary>The warning row is only shown when probing reported a fallback reason.</summary>
     public bool HasWarning => !string.IsNullOrWhiteSpace(WarningText);
@@ -92,12 +118,14 @@ public partial class MainViewModel : ObservableObject
 
     private bool CanStart => SourcePath is not null && !IsBusy;
 
+    public void Dispose() => LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
+
     /// <summary>Sets the source file path passed in by the UI (drag-and-drop or file dialog).</summary>
     public void SetSourceFile(string path)
     {
         if (IsBusy)
         {
-            AppendLog("Extraction in progress; the source file cannot be changed.");
+            AppendLog(LanguageText.Get("Log_BusySource"));
             return;
         }
 
@@ -113,23 +141,23 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            AppendLog($"Invalid path: {ex.Message}");
-            NoticeRequested?.Invoke("The file path is invalid; please choose another location and try again.");
+            AppendLog(LanguageText.Get("Log_InvalidPath", ex.Message));
+            NoticeRequested?.Invoke(LanguageText.Get("Notice_InvalidPath"));
             return;
         }
 
         var extension = Path.GetExtension(fullPath);
         if (!IsSupported(extension))
         {
-            AppendLog($"Unsupported file type {extension}; only .exe / .msi are accepted.");
-            NoticeRequested?.Invoke("Only .exe and .msi installer packages are supported.");
+            AppendLog(LanguageText.Get("Log_UnsupportedType", extension));
+            NoticeRequested?.Invoke(LanguageText.Get("Notice_UnsupportedType"));
             return;
         }
 
         if (!File.Exists(fullPath))
         {
-            AppendLog($"File not found: {fullPath}");
-            NoticeRequested?.Invoke("The file could not be found; please select it again.");
+            AppendLog(LanguageText.Get("Log_FileNotFound", fullPath));
+            NoticeRequested?.Invoke(LanguageText.Get("Notice_FileNotFound"));
             return;
         }
 
@@ -139,43 +167,42 @@ public partial class MainViewModel : ObservableObject
         ProgressValue = 0;
         ProgressText = "—";
         IsProgressIndeterminate = false;
-        StageText = "Ready";
-        StatusText = "Ready";
+        SetStage("Stage_Ready");
+        SetStatus("Status_Ready");
         LastDiagnostic = string.Empty;
         _outputDirManuallySet = false;
         _derivedLeafName = null;
+        _fileSize = -1;
         var generation = ++_sourceGeneration;
 
-        long fileSize;
         try
         {
-            fileSize = new FileInfo(fullPath).Length;
+            _fileSize = new FileInfo(fullPath).Length;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            AppendLog($"Failed to read the file size: {ex.Message}");
-            fileSize = -1;
+            AppendLog(LanguageText.Get("Log_ReadSizeFailed", ex.Message));
         }
 
-        FileInfoText = fileSize >= 0 ? $"{fullPath}  ({FormatSize(fileSize)})" : fullPath;
-        AppendLogSection($"Package: {Path.GetFileName(fullPath)}");
-        AppendLog($"Selected file: {fullPath}");
+        FileInfoText = FormatFileInfoText();
+        AppendLogSection(LanguageText.Get("Log_PackageSection", Path.GetFileName(fullPath)));
+        AppendLog(LanguageText.Get("Log_SelectedFile", fullPath));
 
         // Reset to the default directory when a new file is selected; a manually edited output directory is not kept, so behavior is predictable.
         // First provide an immediately usable fallback, then asynchronously read the package layout to decide whether to add a layer.
         try
         {
             OutputDir = OutputDirectoryResolver.Resolve(fullPath);
-            AppendLog($"Initial output directory: {OutputDir} (source file's directory, reading package install information …)");
-            StatusText = "Reading package install information …";
+            AppendLog(LanguageText.Get("Log_InitialOutputDir", OutputDir));
+            SetStatus("Status_ReadingPackage");
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
             OutputDir = string.Empty;
             _inspectTask = null;
-            StatusText = "Output directory must be specified manually";
-            AppendLog($"Cannot compute the default output directory: {ex.Message}");
-            NoticeRequested?.Invoke("Cannot determine the output directory automatically; please use the Browse button to set it manually.");
+            SetStatus("Status_OutputDirManual");
+            AppendLog(LanguageText.Get("Log_DefaultOutputFailed", ex.Message));
+            NoticeRequested?.Invoke(LanguageText.Get("Notice_DefaultOutputFailed"));
             return;
         }
 
@@ -204,7 +231,7 @@ public partial class MainViewModel : ObservableObject
                 if (!string.Equals(updated, OutputDir, StringComparison.OrdinalIgnoreCase))
                 {
                     OutputDir = updated;
-                    AppendLog($"Added the detected directory name to the selected output folder: {OutputDir}");
+                    AppendLog(LanguageText.Get("Log_AddedDerivedLeaf", OutputDir));
                 }
             }
             else if (!string.IsNullOrWhiteSpace(plan.OutputDir))
@@ -219,8 +246,8 @@ public partial class MainViewModel : ObservableObject
                 AppendLog(note);
             }
 
-            AppendLog($"Current output directory: {OutputDir}");
-            StatusText = "Ready to start extraction";
+            AppendLog(LanguageText.Get("Log_CurrentOutputDir", OutputDir));
+            SetStatus("Status_ReadyToStart");
         }
         catch (Exception ex)
         {
@@ -234,8 +261,8 @@ public partial class MainViewModel : ObservableObject
                 Decision = "Unavailable",
                 Warning = ex.Message
             });
-            AppendLog($"Failed to read package install information; keeping the current default directory: {ex.Message}");
-            StatusText = "Ready to start extraction";
+            AppendLog(LanguageText.Get("Log_ProbeFailed", ex.Message));
+            SetStatus("Status_ReadyToStart");
         }
     }
 
@@ -252,12 +279,12 @@ public partial class MainViewModel : ObservableObject
             var fullPath = Path.GetFullPath(path);
             OutputDir = AppendDerivedLeaf(fullPath);
             _outputDirManuallySet = true;
-            AppendLog($"Output directory set to: {OutputDir}");
+            AppendLog(LanguageText.Get("Log_SetOutputDir", OutputDir));
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            AppendLog($"Invalid output directory: {ex.Message}");
-            NoticeRequested?.Invoke("The output directory path is invalid; please choose again.");
+            AppendLog(LanguageText.Get("Log_InvalidOutputDir", ex.Message));
+            NoticeRequested?.Invoke(LanguageText.Get("Notice_InvalidOutputDir"));
         }
     }
 
@@ -279,7 +306,7 @@ public partial class MainViewModel : ObservableObject
         var combined = DefaultOutputResolver.DecideOutputDir(baseDir, leaf, out var reason);
         if (string.Equals(combined, baseDir, StringComparison.OrdinalIgnoreCase))
         {
-            AppendLog($"Cannot add the detected directory name \"{leaf}\" to the selected folder: {reason}");
+            AppendLog(LanguageText.Get("Log_CannotAddLeaf", leaf, reason));
         }
         return combined;
     }
@@ -328,27 +355,27 @@ public partial class MainViewModel : ObservableObject
     {
         if (SourcePath is null || string.IsNullOrWhiteSpace(OutputDir))
         {
-            NoticeRequested?.Invoke("Please select an installer package and confirm the output directory first.");
+            NoticeRequested?.Invoke(LanguageText.Get("Notice_StartMissingPaths"));
             return;
         }
 
         // If probing the package layout has not finished when Start is clicked, wait for the result first to avoid extracting into an unexpected hierarchy from the fallback directory
         if (_inspectTask is { IsCompleted: false })
         {
-            AppendLog("Waiting for package install information to finish loading …");
+            AppendLog(LanguageText.Get("Log_WaitingInspection"));
             await _inspectTask;
         }
 
-        AppendLog($"Starting extraction: {SourcePath}");
-        AppendLog($"Output to: {OutputDir}");
+        AppendLog(LanguageText.Get("Log_StartingExtraction", SourcePath));
+        AppendLog(LanguageText.Get("Log_OutputTo", OutputDir));
 
         IsBusy = true;
         CanOpenOutput = false;
         ProgressValue = 0;
         IsProgressIndeterminate = true;
         ProgressText = "—";
-        StageText = "Preparing";
-        StatusText = string.Empty;
+        SetStage("Stage_Preparing");
+        SetStatus(string.Empty);
         _lastProgressBucket = -1;
         _lastStatusMessage = string.Empty;
 
@@ -369,47 +396,47 @@ public partial class MainViewModel : ObservableObject
             {
                 ProgressValue = 100;
                 ProgressText = "100%";
-                StageText = "Completed";
-                StatusText = $"{result.FileCount} files";
+                SetStage("Stage_Completed");
+                SetStatus("Status_FileCount", result.FileCount);
                 CanOpenOutput = true;
-                AppendLog($"Done, {result.FileCount} files");
-                AppendLog("Output directory: " + result.OutputDir);
+                AppendLog(LanguageText.Get("Log_Done", result.FileCount));
+                AppendLog(LanguageText.Get("Log_OutputDirectory", result.OutputDir));
                 return;
             }
 
             ProgressValue = 0;
             ProgressText = "—";
-            StageText = "Failed";
-            StatusText = "Extraction failed";
-            AppendLog("Failed: " + result.ErrorMessage);
+            SetStage("Stage_Failed");
+            SetStatus("Status_ExtractionFailed");
+            AppendLog(LanguageText.Get("Log_Failed", result.ErrorMessage));
             if (!string.IsNullOrWhiteSpace(result.Diagnostic))
             {
-                AppendLog("Diagnostic information: " + result.Diagnostic.TrimEnd());
+                AppendLog(LanguageText.Get("Log_DiagnosticInfo", result.Diagnostic.TrimEnd()));
             }
 
             if (result.ErrorMessage != "Extraction canceled")
             {
-                NoticeRequested?.Invoke(result.ErrorMessage ?? "Extraction failed.");
+                NoticeRequested?.Invoke(result.ErrorMessage ?? LanguageText.Get("Notice_ExtractionFailed"));
             }
         }
         catch (NotSupportedException ex)
         {
             ProgressText = "—";
-            StageText = "Failed";
-            StatusText = "Not supported";
+            SetStage("Stage_Failed");
+            SetStatus("Status_NotSupported");
             LastDiagnostic = ComposeDiagnostic(ex.Message, ex.ToString());
-            AppendLog("Cannot extract: " + ex.Message);
+            AppendLog(LanguageText.Get("Log_CannotExtract", ex.Message));
             NoticeRequested?.Invoke(ex.Message);
         }
         catch (Exception ex)
         {
             ProgressText = "—";
-            StageText = "Failed";
-            StatusText = "Extraction failed";
+            SetStage("Stage_Failed");
+            SetStatus("Status_ExtractionFailed");
             LastDiagnostic = ComposeDiagnostic("Unhandled exception", ex.ToString());
-            AppendLog($"Unhandled exception: {ex.Message}");
-            AppendLog("Diagnostic information: " + LastDiagnostic);
-            NoticeRequested?.Invoke("An exception occurred during extraction; see the log for details.");
+            AppendLog(LanguageText.Get("Log_UnhandledException", ex.Message));
+            AppendLog(LanguageText.Get("Log_DiagnosticInfo", LastDiagnostic));
+            NoticeRequested?.Invoke(LanguageText.Get("Notice_ExtractionException"));
         }
         finally
         {
@@ -424,12 +451,12 @@ public partial class MainViewModel : ObservableObject
     {
         if (_cts is null)
         {
-            AppendLog("There is no extraction task in progress.");
+            AppendLog(LanguageText.Get("Log_NoActiveTask"));
             return;
         }
 
-        AppendLog("Canceling; incomplete output will be cleaned up …");
-        StatusText = "Canceling";
+        AppendLog(LanguageText.Get("Log_Canceling"));
+        SetStatus("Status_Canceling");
         _cts.Cancel();
     }
 
@@ -467,16 +494,17 @@ public partial class MainViewModel : ObservableObject
             ProgressText = $"{ProgressValue}%";
         }
 
-        StageText = report.Stage.ToString();
-        var message = report.Detail;
-        if (message.StartsWith("Warning:", StringComparison.Ordinal))
+        SetStage($"Stage_{report.Stage}");
+        var detail = report.Detail;
+        var message = LocalizeProgressDetail(detail);
+        if (IsProgressWarning(message))
         {
-            StatusText = message;
+            SetStatusRaw(message);
             AppendLog(message);
             return;
         }
 
-        StatusText = message;
+        SetStatusRaw(message);
         if (report.Percent >= 0)
         {
             // Progress callbacks are dense; log one line every 5%, regardless of the engine's measurement unit
@@ -487,7 +515,7 @@ public partial class MainViewModel : ObservableObject
             }
 
             _lastProgressBucket = bucket;
-            AppendLog($"{report.Stage} · {message}");
+            AppendLog($"{StageText} · {message}");
             return;
         }
 
@@ -497,7 +525,96 @@ public partial class MainViewModel : ObservableObject
         }
 
         _lastStatusMessage = message;
-        AppendLog($"{report.Stage} · {message}");
+        AppendLog($"{StageText} · {message}");
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        FileInfoText = FormatFileInfoText();
+        OnPropertyChanged(nameof(DropZoneText));
+        OnPropertyChanged(nameof(StageText));
+    }
+
+    private string FormatFileInfoText() => SourcePath is null
+        ? LanguageText.Get("FileInfo_None")
+        : _fileSize >= 0
+            ? LanguageText.Get("FileInfo_Format", SourcePath, FormatSize(_fileSize))
+            : SourcePath;
+
+    private void SetStage(string key)
+    {
+        _stageKey = key;
+        OnPropertyChanged(nameof(StageText));
+    }
+
+    private void SetStatus(string key, params object?[] args)
+    {
+        _statusKey = key;
+        _statusArgs = args;
+        _rawStatus = null;
+        OnPropertyChanged(nameof(StatusText));
+    }
+
+    /// <summary>Progress details are complete strings from an engine; they are shown as-is after localization.</summary>
+    private void SetStatusRaw(string message)
+    {
+        _statusKey = string.Empty;
+        _statusArgs = [];
+        _rawStatus = message;
+        OnPropertyChanged(nameof(StatusText));
+    }
+
+    private static bool IsProgressWarning(string message) =>
+        message.StartsWith(EnglishWarningPrefix, StringComparison.Ordinal) ||
+        message.StartsWith(LanguageText.Get("Warning_Prefix"), StringComparison.Ordinal);
+
+    private static string LocalizeProgressDetail(string detail)
+    {
+        if (string.Equals(detail, RestartRequiredDetail, StringComparison.Ordinal))
+        {
+            return LanguageText.Get("Progress_RestartRequired");
+        }
+
+        var match = FileCountDetail.Match(detail);
+        if (match.Success)
+        {
+            return LanguageText.Get("Progress_FileCount", match.Groups[1].Value, match.Groups[2].Value);
+        }
+
+        match = FilesDetail.Match(detail);
+        if (match.Success)
+        {
+            return LanguageText.Get("Progress_Files", match.Groups[1].Value);
+        }
+
+        match = IdentifiedFormatDetail.Match(detail);
+        if (match.Success)
+        {
+            return LanguageText.Get("Progress_IdentifiedFormat", match.Groups[1].Value);
+        }
+
+        var warningPrefix = LanguageText.Get("Warning_Prefix");
+        if (detail.StartsWith(EnglishWarningPrefix, StringComparison.Ordinal))
+        {
+            return LanguageText.Get("Progress_Warning", LocalizeProgressDetail(detail[EnglishWarningPrefix.Length..]));
+        }
+
+        if (warningPrefix.Length > 0 && detail.StartsWith(warningPrefix, StringComparison.Ordinal))
+        {
+            return LanguageText.Get("Progress_Warning", LocalizeProgressDetail(detail[warningPrefix.Length..]));
+        }
+
+        return detail switch
+        {
+            "Loading the 7-Zip engine …" => LanguageText.Get("Progress_Loading7z"),
+            "Detecting the packaging format …" => LanguageText.Get("Progress_DetectingFormat"),
+            "Inno Setup package with innoextract …" => LanguageText.Get("Progress_InnoExtracting"),
+            "System Windows Installer administrative install …" => LanguageText.Get("Progress_MsiExtracting"),
+            "Organizing the output directory …" => LanguageText.Get("Progress_Organizing"),
+            "Finalizing extracted files …" => LanguageText.Get("Progress_Finalizing"),
+            "Byte size unknown" => LanguageText.Get("Progress_ByteSizeUnknown"),
+            _ => detail
+        };
     }
 
     private static bool IsSupported(string extension) =>

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using UnpackStation.Localization;
 
 namespace UnpackStation;
 
@@ -14,7 +15,7 @@ public sealed class CrashReportWindow : Wpf.Ui.Controls.FluentWindow
     public CrashReportWindow(string message, string diagnostic)
     {
         _diagnostic = diagnostic;
-        Title = "UnpackStation - An unhandled exception occurred";
+        Title = LanguageText.Get("Crash_Title");
         Icon = new BitmapImage(new Uri("pack://application:,,,/Assets/Icons/AppIcon-256.png"));
         Width = 680;
         Height = 460;
@@ -76,7 +77,7 @@ public sealed class CrashReportWindow : Wpf.Ui.Controls.FluentWindow
 
         var copy = new Wpf.Ui.Controls.Button
         {
-            Content = "Copy diagnostic information",
+            Content = LanguageText.Get("Crash_CopyButton"),
             Width = 190,
             Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Copy24 }
         };
@@ -85,19 +86,19 @@ public sealed class CrashReportWindow : Wpf.Ui.Controls.FluentWindow
             try
             {
                 Clipboard.SetText(_diagnostic);
-                MessageBox.Show(this, "Diagnostic information copied to the clipboard.", "UnpackStation",
+                MessageBox.Show(this, LanguageText.Get("Crash_CopySuccess"), LanguageText.Get("App_Title"),
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Copy failed: {ex.Message}", "UnpackStation",
+                MessageBox.Show(this, LanguageText.Get("Crash_CopyFailed", ex.Message), LanguageText.Get("App_Title"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         };
 
         var close = new Wpf.Ui.Controls.Button
         {
-            Content = "OK",
+            Content = LanguageText.Get("Crash_OKButton"),
             Width = 90,
             Margin = new Thickness(10, 0, 0, 0),
             Appearance = Wpf.Ui.Controls.ControlAppearance.Primary

@@ -15,6 +15,8 @@ no admin rights, nothing extracted is ever executed.
 [![Stars](https://img.shields.io/github/stars/ciphersaw/UnpackStation?style=flat-square&logo=github)](https://github.com/ciphersaw/UnpackStation/stargazers)
 [![GitHub](https://img.shields.io/badge/GitHub-ciphersaw%2FUnpackStation-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/ciphersaw/UnpackStation)
 
+English · [简体中文](README.zh-CN.md)
+
 [Overview](#overview) · [Usage](#usage) · [Prerequisites](#prerequisites-the-net-10-sdk) · [Build & test](#build-run-test-and-publish) · [Tests](#tests) · [License notices](#license-notices)
 
 </div>
@@ -40,11 +42,21 @@ Supported package formats and how they are handled:
 Drop an `.exe` / `.msi` onto the window or click the drop zone to pick a file, confirm
 the output directory, then click **Start extraction**.
 
+The interface supports English and Simplified Chinese. Open the settings flyout from
+the large gear button beside the top drop zone and use the **Language** combo box to
+switch; the change takes effect immediately and is saved under
+`%LOCALAPPDATA%\UnpackStation\language.json` for the next launch. If no choice has been
+saved, Chinese is selected only when the system UI culture is Chinese.
+UI text (statuses, notices, About and crash reports) follows the selected language;
+compatibility notes emitted by the engines and diagnostic logs keep their original
+technical wording for troubleshooting. The same settings flyout contains the **About**
+entry, which opens the existing About window.
+
 The default output directory is derived from the package's own install location and
 points to **the directory that actually contains the extracted result**. Files that
 already exist in the output directory are skipped and never overwritten.
 
-Progress uses one unified themed bar (phase label + percentage + detail text) for all
+Progress uses one unified themed bar (phase label + percentage) for all
 engines. Each engine keeps its natural measurement unit: Inno Setup counts staged files
 against the `innoextract --list` entry count, MSI uses the `File` table row count as the
 denominator, and 7z reports bytes written via the archive callback. If a denominator

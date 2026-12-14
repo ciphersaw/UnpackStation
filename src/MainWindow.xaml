@@ -4,10 +4,11 @@
                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:loc="clr-namespace:UnpackStation.Localization"
                  mc:Ignorable="d"
-                 Title="UnpackStation"
+                 Title="{loc:Loc Key=App_Title}"
                  Icon="pack://application:,,,/Assets/Icons/AppIcon-256.png"
-                 Width="980" Height="700"
+                 Width="980" Height="690"
                  MinWidth="800" MinHeight="640"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
@@ -20,7 +21,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="UnpackStation" FontSize="14">
+        <ui:TitleBar Grid.Row="0" Title="{loc:Loc Key=App_Title}" FontSize="14">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/Icons/AppIcon-256.png" Margin="0,0,-6,0" />
             </ui:TitleBar.Icon>
@@ -35,47 +36,127 @@
                 <RowDefinition Height="*" MinHeight="120" />
             </Grid.RowDefinitions>
 
-            <Border x:Name="DropZone"
-                    Grid.Row="0"
-                    Height="76"
-                    AllowDrop="True"
-                    Cursor="Hand"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="16,0"
-                    BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
-                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    DragEnter="DropZone_DragEnter"
-                    DragOver="DropZone_DragOver"
-                    DragLeave="DropZone_DragLeave"
-                    Drop="DropZone_Drop"
-                    MouseLeftButtonUp="DropZone_MouseLeftButtonUp">
-                <Grid IsHitTestVisible="False">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Width="36" Height="36" CornerRadius="8"
-                            Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                            VerticalAlignment="Center">
-                        <ui:SymbolIcon Symbol="FolderOpen24" FontSize="18"
-                                       Foreground="{DynamicResource SystemAccentColorPrimaryBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                        <ui:TextBlock Text="{Binding DropZoneText}" ToolTip="{Binding DropZoneText}"
-                                      FontSize="14" FontWeight="SemiBold"
-                                      TextTrimming="CharacterEllipsis"
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="DropZone"
+                        Height="76"
+                        AllowDrop="True"
+                        Cursor="Hand"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,0"
+                        BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        DragEnter="DropZone_DragEnter"
+                        DragOver="DropZone_DragOver"
+                        DragLeave="DropZone_DragLeave"
+                        Drop="DropZone_Drop"
+                        MouseLeftButtonUp="DropZone_MouseLeftButtonUp">
+                    <Grid IsHitTestVisible="False">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="8"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="FolderOpen24" FontSize="18"
+                                           Foreground="{DynamicResource SystemAccentColorPrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <ui:TextBlock Text="{Binding DropZoneText}" ToolTip="{Binding DropZoneText}"
+                                          FontSize="14" FontWeight="SemiBold"
+                                          TextTrimming="CharacterEllipsis"
+                                          Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ui:TextBlock Text="{loc:Loc Key=Main_DropZone_Hint}"
+                                          Style="{StaticResource CaptionStyle}" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight24" FontSize="16"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <ui:Button x:Name="SettingsButton"
+                           Grid.Column="1"
+                           Width="136" Height="76" Margin="12,0,0,0"
+                           Padding="12,0" CornerRadius="8"
+                           Appearance="Secondary"
+                           Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                           BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                           BorderThickness="1"
+                           ToolTip="{loc:Loc Key=Settings_Title}"
+                           HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                           Click="SettingsButton_Click">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Border Width="36" Height="36" CornerRadius="8"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                            <ui:SymbolIcon Symbol="Settings24" FontSize="18"
+                                           Foreground="{DynamicResource SystemAccentColorPrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ui:TextBlock Text="{loc:Loc Key=Settings_Title}" FontSize="14" FontWeight="SemiBold"
+                                      Margin="10,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"
                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                        <ui:TextBlock Text="Drag an .exe or .msi package here, or click to browse"
-                                      Style="{StaticResource CaptionStyle}" Margin="0,3,0,0" />
                     </StackPanel>
-                    <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight24" FontSize="16"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                   VerticalAlignment="Center" />
-                </Grid>
-            </Border>
+                </ui:Button>
+
+                <Popup x:Name="SettingsPopup"
+                       Placement="Bottom"
+                       PlacementTarget="{Binding ElementName=SettingsButton}"
+                       HorizontalOffset="-132" VerticalOffset="8"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       PopupAnimation="Fade">
+                    <Border Width="268" Padding="12" CornerRadius="8"
+                            Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            SnapsToDevicePixels="True">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.18" />
+                        </Border.Effect>
+                        <StackPanel>
+                            <ui:TextBlock Text="{loc:Loc Key=Settings_Title}" Style="{StaticResource SectionTitleStyle}"
+                                          FontSize="13" Margin="0,0,0,10" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBlock Text="{loc:Loc Key=Language_Label}" Style="{StaticResource LabelStyle}"
+                                              FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" Height="28" MinHeight="28"
+                                          FontSize="12" Padding="8,2" VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding Languages, Source={x:Static loc:LanguageService.Instance}}"
+                                          DisplayMemberPath="DisplayName" SelectedValuePath="Code"
+                                          SelectedValue="{Binding CurrentCode, Source={x:Static loc:LanguageService.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style TargetType="ComboBoxItem">
+                                            <Setter Property="FontSize" Value="12" />
+                                            <Setter Property="Padding" Value="8,4" />
+                                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                            </Grid>
+                            <Border Height="1" Margin="0,10,0,8"
+                                    Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                            <ui:Button Content="{loc:Loc Key=Button_About}" Appearance="Secondary"
+                                       FontSize="12" Height="28" Padding="10,0" CornerRadius="6"
+                                       Icon="{ui:SymbolIcon Symbol=Info24, FontSize=14}"
+                                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                       Click="About_Click" />
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
 
             <ui:Card Grid.Row="1" Margin="0,12,0,0" Padding="16,14"
                      BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
@@ -103,9 +184,9 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <ui:TextBlock Text="Package details" FontSize="14" FontWeight="SemiBold"
+                            <ui:TextBlock Text="{loc:Loc Key=Main_PackageDetails_Title}" FontSize="14" FontWeight="SemiBold"
                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <ui:TextBlock Text="Format, engine and install metadata detected from the selected file"
+                            <ui:TextBlock Text="{loc:Loc Key=Main_PackageDetails_Subtitle}"
                                           Style="{StaticResource CaptionStyle}" Margin="0,3,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -113,14 +194,14 @@
                     <Border Grid.Row="1" Grid.ColumnSpan="4" Height="1" Margin="0,12,0,10"
                             Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
 
-                    <ui:TextBlock Grid.Row="2" Grid.Column="0" Text="Format" Style="{StaticResource LabelStyle}" />
+                    <ui:TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc Key=Main_PackageDetails_Format}" Style="{StaticResource LabelStyle}" />
                     <ui:TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PackageFormat}" Style="{StaticResource ValueStyle}" />
-                    <ui:TextBlock Grid.Row="2" Grid.Column="2" Text="Engine" Style="{StaticResource LabelStyle}" />
+                    <ui:TextBlock Grid.Row="2" Grid.Column="2" Text="{loc:Loc Key=Main_PackageDetails_Engine}" Style="{StaticResource LabelStyle}" />
                     <ui:TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding PackageEngine}" Style="{StaticResource ValueStyle}" />
 
-                    <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="Entries" Style="{StaticResource LabelStyle}" />
+                    <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc Key=Main_PackageDetails_Entries}" Style="{StaticResource LabelStyle}" />
                     <ui:TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EntryCount}" Style="{StaticResource ValueStyle}" />
-                    <ui:TextBlock Grid.Row="3" Grid.Column="2" Text="Install path" Style="{StaticResource LabelStyle}" />
+                    <ui:TextBlock Grid.Row="3" Grid.Column="2" Text="{loc:Loc Key=Main_PackageDetails_InstallPath}" Style="{StaticResource LabelStyle}" />
                     <ui:TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding InstallPath}" ToolTip="{Binding InstallPath}"
                                   Style="{StaticResource ValueStyle}" />
 
@@ -128,7 +209,7 @@
                                 IsOpen="{Binding HasWarning, Mode=OneWay}"
                                 IsClosable="False"
                                 Severity="Warning"
-                                Title="Compatibility note"
+                                Title="{loc:Loc Key=Main_Warning_Title}"
                                 Message="{Binding WarningText}" />
                 </Grid>
             </ui:Card>
@@ -148,35 +229,32 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <ui:TextBlock Grid.Row="0" Grid.Column="0" Text="Output folder"
+                    <ui:TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc Key=Main_OutputFolder}"
                                   Style="{StaticResource LabelStyle}" Margin="0,0,10,0" />
                     <ui:TextBox Grid.Row="0" Grid.Column="1"
                                 Text="{Binding OutputDir, UpdateSourceTrigger=PropertyChanged}"
                                 IsEnabled="{Binding CanEditPaths}"
-                                PlaceholderText="Choose the extraction folder" />
+                                PlaceholderText="{loc:Loc Key=Main_Output_Placeholder}" />
                     <ui:Button Grid.Row="0" Grid.Column="2" Margin="10,0,0,0"
-                               Content="Browse" Click="BrowseOutput_Click"
+                               Content="{loc:Loc Key=Button_Browse}" Click="BrowseOutput_Click"
                                Icon="{ui:SymbolIcon Symbol=Folder24}"
                                FontSize="13" Height="32" Padding="14,0" CornerRadius="6"
                                IsEnabled="{Binding CanEditPaths}" />
 
                     <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal"
                                 HorizontalAlignment="Center" Margin="0,14,0,0">
-                        <ui:Button Content="Start extraction" Appearance="Primary"
+                        <ui:Button Content="{loc:Loc Key=Button_StartExtraction}" Appearance="Primary"
                                    Icon="{ui:SymbolIcon Symbol=Play24}"
                                    FontSize="13" Height="34" Padding="16,0" CornerRadius="6"
                                    MinWidth="150" Command="{Binding StartCommand}" />
-                        <ui:Button Margin="10,0,0,0" Content="Cancel" Appearance="Secondary"
+                        <ui:Button Margin="10,0,0,0" Content="{loc:Loc Key=Button_Cancel}" Appearance="Secondary"
                                    FontSize="13" Height="34" Padding="16,0" CornerRadius="6"
                                    MinWidth="80" Command="{Binding CancelCommand}"
                                    IsEnabled="{Binding CanCancel}" />
-                        <ui:Button Margin="10,0,0,0" Content="Open output" Appearance="Secondary"
+                        <ui:Button Margin="10,0,0,0" Content="{loc:Loc Key=Button_OpenOutput}" Appearance="Secondary"
                                    Icon="{ui:SymbolIcon Symbol=FolderOpen24}"
                                    FontSize="13" Height="34" Padding="16,0" CornerRadius="6"
                                    Command="{Binding OpenOutputCommand}" />
-                        <ui:Button Margin="10,0,0,0" Content="About" Appearance="Secondary"
-                                   FontSize="13" Height="34" Padding="16,0" CornerRadius="6"
-                                   MinWidth="72" Click="About_Click" />
                     </StackPanel>
 
                     <Grid Grid.Row="2" Grid.ColumnSpan="3" Margin="0,16,0,0">
@@ -193,19 +271,6 @@
                             <ui:TextBlock DockPanel.Dock="Right" Text="{Binding ProgressText}"
                                           Style="{StaticResource ValueStyle}" FontSize="12" />
                         </DockPanel>
-                        <ui:TextBlock Grid.Row="1" Margin="0,4,0,0"
-                                      Text="{Binding StatusText}"
-                                      FontSize="12" TextTrimming="CharacterEllipsis">
-                            <ui:TextBlock.Style>
-                                <Style TargetType="ui:TextBlock" BasedOn="{StaticResource LabelStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding StatusText}" Value="Ready">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ui:TextBlock.Style>
-                        </ui:TextBlock>
                         <ProgressBar Grid.Row="2" Margin="0,8,0,0"
                                      Minimum="0" Maximum="100"
                                      Value="{Binding ProgressValue, Mode=OneWay}"
@@ -216,17 +281,17 @@
             </ui:Card>
 
             <Grid Grid.Row="3" Margin="0,16,0,8">
-                <ui:TextBlock Text="Log" Style="{StaticResource SectionTitleStyle}" />
+                <ui:TextBlock Text="{loc:Loc Key=Main_Log_Title}" Style="{StaticResource SectionTitleStyle}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <ui:Button Content="Copy diagnostics" FontSize="12" Height="30"
+                    <ui:Button Content="{loc:Loc Key=Button_CopyDiagnostics}" FontSize="12" Height="30"
                                Padding="10,0" CornerRadius="6"
                                Icon="{ui:SymbolIcon Symbol=Copy24}"
-                               ToolTip="Copy the full technical details of this extraction to the clipboard"
+                               ToolTip="{loc:Loc Key=Main_CopyDiagnostics_ToolTip}"
                                Command="{Binding CopyDiagnosticCommand}" />
-                    <ui:Button Margin="8,0,0,0" Content="Clear" FontSize="12" Height="30"
+                    <ui:Button Margin="8,0,0,0" Content="{loc:Loc Key=Button_ClearLog}" FontSize="12" Height="30"
                                Padding="10,0" CornerRadius="6"
                                Icon="{ui:SymbolIcon Symbol=Delete24}"
-                               ToolTip="Clear the log window"
+                               ToolTip="{loc:Loc Key=Main_ClearLog_ToolTip}"
                                Command="{Binding ClearLogCommand}" />
                 </StackPanel>
             </Grid>

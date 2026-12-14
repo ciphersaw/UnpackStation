@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Win32;
+using UnpackStation.Localization;
 using UnpackStation.ViewModels;
 using Wpf.Ui.Extensions;
 
@@ -13,21 +14,27 @@ namespace UnpackStation;
 public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
     private readonly Wpf.Ui.SnackbarService _snackbar = new();
+    private readonly MainViewModel _viewModel;
 
-    private MainViewModel ViewModel => (MainViewModel)DataContext;
+    private MainViewModel ViewModel => _viewModel;
 
     public MainWindow()
     {
         Wpf.Ui.Appearance.SystemThemeWatcher.Watch(this);
         InitializeComponent();
-        Closed += (_, _) => Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
+
+        _viewModel = new MainViewModel();
+        Closed += (_, _) =>
+        {
+            Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
+            _viewModel.Dispose();
+        };
 
         _snackbar.SetSnackbarPresenter(RootSnackbarPresenter);
 
-        var vm = new MainViewModel();
-        vm.NoticeRequested += message =>
-            _snackbar.Show("UnpackStation", message, Wpf.Ui.Controls.ControlAppearance.Caution, TimeSpan.FromSeconds(6));
-        vm.OpenOutputRequested += path =>
+        _viewModel.NoticeRequested += message =>
+            _snackbar.Show(LanguageText.Get("App_Title"), message, Wpf.Ui.Controls.ControlAppearance.Caution, TimeSpan.FromSeconds(6));
+        _viewModel.OpenOutputRequested += path =>
         {
             try
             {
@@ -36,7 +43,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                 // only when the directory really exists, so no extracted program is ever launched.
                 if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
                 {
-                    vm.AppendLog($"Output directory does not exist; not opening: {path}");
+                    _viewModel.AppendLog(LanguageText.Get("Log_OutputMissing", path));
                     return;
                 }
 
@@ -50,26 +57,25 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             }
             catch (Exception ex)
             {
-                vm.AppendLog($"Failed to open the output directory: {ex.Message}");
+                _viewModel.AppendLog(LanguageText.Get("Log_OpenOutputFailed", ex.Message));
             }
         };
-        vm.DiagnosticCopyRequested += text =>
+        _viewModel.DiagnosticCopyRequested += text =>
         {
             try
             {
                 Clipboard.SetText(text);
-                vm.AppendLog("Diagnostic information copied to the clipboard.");
+                _viewModel.AppendLog(LanguageText.Get("Log_DiagnosticsCopied"));
             }
             catch (Exception ex)
             {
-                vm.AppendLog($"Failed to copy diagnostic information: {ex.Message}");
+                _viewModel.AppendLog(LanguageText.Get("Log_DiagnosticsCopyFailed", ex.Message));
             }
         };
-        DataContext = vm;
+        DataContext = _viewModel;
 
-        vm.AppendLog(
-            "UnpackStation started. Inno Setup uses innoextract, other exe files use 7z.dll, msi uses msiexec /a for extraction;");
-        vm.AppendLog("Path traversal checks, decompression bomb protection, and Mark of the Web tagging for executables are enabled.");
+        _viewModel.AppendLog(LanguageText.Get("Log_StartupEngines"));
+        _viewModel.AppendLog(LanguageText.Get("Log_StartupSafety"));
     }
 
     private void DropZone_DragEnter(object sender, DragEventArgs e)
@@ -111,7 +117,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         // Only one installer package at a time; when several are dropped, take the first and note it in the log
         if (paths.Length > 1)
         {
-            ViewModel.AppendLog($"Only one installer package at a time; taking the first ({paths.Length} files were dropped).");
+            ViewModel.AppendLog(LanguageText.Get("Log_MultipleDrops", paths.Length));
         }
 
         ViewModel.SetSourceFile(paths[0]);
@@ -122,14 +128,14 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         if (ViewModel.IsBusy)
         {
-            ViewModel.AppendLog("Extraction in progress; the source file cannot be changed.");
+            ViewModel.AppendLog(LanguageText.Get("Log_BusySource"));
             return;
         }
 
         var dialog = new OpenFileDialog
         {
-            Title = "Select an installer package",
-            Filter = "Installer packages (*.exe;*.msi)|*.exe;*.msi|All files (*.*)|*.*",
+            Title = LanguageText.Get("FileDialog_Title"),
+            Filter = LanguageText.Get("FileDialog_Filter"),
             CheckFileExists = true,
             Multiselect = false
         };
@@ -149,7 +155,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         var dialog = new OpenFolderDialog
         {
-            Title = "Select an output directory",
+            Title = LanguageText.Get("FolderDialog_Title"),
             Multiselect = false
         };
 
@@ -166,6 +172,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void LogBox_TextChanged(object sender, TextChangedEventArgs e) => LogBox.ScrollToEnd();
 
-    private void About_Click(object sender, RoutedEventArgs e) =>
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
+        SettingsPopup.IsOpen = !SettingsPopup.IsOpen;
+
+    private void About_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsPopup.IsOpen = false;
         new AboutWindow { Owner = this }.ShowDialog();
+    }
 }

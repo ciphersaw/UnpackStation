@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="App_Title" xml:space="preserve"><value>UnpackStation</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>设置</value></data>
+  <data name="Language_Label" xml:space="preserve"><value>语言</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Language_Chinese" xml:space="preserve"><value>简体中文</value></data>
+
+  <data name="Button_Browse" xml:space="preserve"><value>浏览</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Button_ClearLog" xml:space="preserve"><value>清空</value></data>
+  <data name="Button_Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Button_CopyDiagnostics" xml:space="preserve"><value>复制诊断信息</value></data>
+  <data name="Button_OpenOutput" xml:space="preserve"><value>打开输出目录</value></data>
+  <data name="Button_StartExtraction" xml:space="preserve"><value>开始解包</value></data>
+  <data name="Button_About" xml:space="preserve"><value>关于</value></data>
+
+  <data name="Main_DropZone_Hint" xml:space="preserve"><value>将 .exe 或 .msi 安装包拖到这里，或单击浏览</value></data>
+  <data name="Main_DropZone_Prompt" xml:space="preserve"><value>将安装包拖到这里，或单击选择文件</value></data>
+  <data name="Main_PackageDetails_Title" xml:space="preserve"><value>包信息</value></data>
+  <data name="Main_PackageDetails_Subtitle" xml:space="preserve"><value>从所选文件探测到的格式、引擎和安装信息</value></data>
+  <data name="Main_PackageDetails_Format" xml:space="preserve"><value>格式</value></data>
+  <data name="Main_PackageDetails_Engine" xml:space="preserve"><value>引擎</value></data>
+  <data name="Main_PackageDetails_Entries" xml:space="preserve"><value>条目数</value></data>
+  <data name="Main_PackageDetails_InstallPath" xml:space="preserve"><value>安装路径</value></data>
+  <data name="Main_Warning_Title" xml:space="preserve"><value>兼容性提示</value></data>
+  <data name="Main_OutputFolder" xml:space="preserve"><value>输出目录</value></data>
+  <data name="Main_Output_Placeholder" xml:space="preserve"><value>选择解包输出目录</value></data>
+  <data name="Main_Log_Title" xml:space="preserve"><value>日志</value></data>
+  <data name="Main_CopyDiagnostics_ToolTip" xml:space="preserve"><value>将本次解包的完整技术细节复制到剪贴板</value></data>
+  <data name="Main_ClearLog_ToolTip" xml:space="preserve"><value>清空日志窗口</value></data>
+
+  <data name="Status_Ready" xml:space="preserve"><value>就绪</value></data>
+  <data name="Status_ReadingPackage" xml:space="preserve"><value>正在读取安装包信息 …</value></data>
+  <data name="Status_OutputDirManual" xml:space="preserve"><value>必须手动指定输出目录</value></data>
+  <data name="Status_ReadyToStart" xml:space="preserve"><value>可以开始解包</value></data>
+  <data name="Status_ExtractionFailed" xml:space="preserve"><value>解包失败</value></data>
+  <data name="Status_NotSupported" xml:space="preserve"><value>不支持</value></data>
+  <data name="Status_Canceling" xml:space="preserve"><value>正在取消</value></data>
+  <data name="Status_FileCount" xml:space="preserve"><value>{0} 个文件</value></data>
+
+  <data name="Stage_Ready" xml:space="preserve"><value>就绪</value></data>
+  <data name="Stage_Preparing" xml:space="preserve"><value>准备中</value></data>
+  <data name="Stage_Extracting" xml:space="preserve"><value>解包中</value></data>
+  <data name="Stage_Organizing" xml:space="preserve"><value>整理中</value></data>
+  <data name="Stage_Completed" xml:space="preserve"><value>已完成</value></data>
+  <data name="Stage_Failed" xml:space="preserve"><value>失败</value></data>
+
+  <data name="FileInfo_None" xml:space="preserve"><value>未选择文件</value></data>
+  <data name="FileInfo_Format" xml:space="preserve"><value>{0}  ({1})</value></data>
+
+  <data name="Notice_InvalidPath" xml:space="preserve"><value>文件路径无效，请选择其他位置后重试。</value></data>
+  <data name="Notice_UnsupportedType" xml:space="preserve"><value>仅支持 .exe 和 .msi 安装包。</value></data>
+  <data name="Notice_FileNotFound" xml:space="preserve"><value>找不到该文件，请重新选择。</value></data>
+  <data name="Notice_DefaultOutputFailed" xml:space="preserve"><value>无法自动确定输出目录，请使用“浏览”按钮手动设置。</value></data>
+  <data name="Notice_InvalidOutputDir" xml:space="preserve"><value>输出目录路径无效，请重新选择。</value></data>
+  <data name="Notice_StartMissingPaths" xml:space="preserve"><value>请先选择安装包并确认输出目录。</value></data>
+  <data name="Notice_ExtractionException" xml:space="preserve"><value>解包过程中发生异常，请查看日志了解详情。</value></data>
+  <data name="Notice_ExtractionFailed" xml:space="preserve"><value>解包失败。</value></data>
+  <data name="Notice_CrashDispatcher" xml:space="preserve"><value>发生未处理的异常，操作已中止。</value></data>
+  <data name="Notice_CrashDomain" xml:space="preserve"><value>后台任务中发生未处理的异常。</value></data>
+  <data name="Crash_DetailsLabel" xml:space="preserve"><value>详细信息：{0}</value></data>
+
+  <data name="Log_InvalidPath" xml:space="preserve"><value>无效路径：{0}</value></data>
+  <data name="Log_UnsupportedType" xml:space="preserve"><value>不支持的文件类型 {0}；仅接受 .exe / .msi。</value></data>
+  <data name="Log_FileNotFound" xml:space="preserve"><value>找不到文件：{0}</value></data>
+  <data name="Log_ReadSizeFailed" xml:space="preserve"><value>无法读取文件大小：{0}</value></data>
+  <data name="Log_PackageSection" xml:space="preserve"><value>包：{0}</value></data>
+  <data name="Log_SelectedFile" xml:space="preserve"><value>已选择文件：{0}</value></data>
+  <data name="Log_InitialOutputDir" xml:space="preserve"><value>初始输出目录：{0}（源文件所在目录，正在读取安装包信息 …）</value></data>
+  <data name="Log_DefaultOutputFailed" xml:space="preserve"><value>无法计算默认输出目录：{0}</value></data>
+  <data name="Log_AddedDerivedLeaf" xml:space="preserve"><value>已将探测到的目录名添加到所选输出文件夹：{0}</value></data>
+  <data name="Log_CurrentOutputDir" xml:space="preserve"><value>当前输出目录：{0}</value></data>
+  <data name="Log_ProbeFailed" xml:space="preserve"><value>无法读取安装包信息；保留当前默认目录：{0}</value></data>
+  <data name="Log_SetOutputDir" xml:space="preserve"><value>输出目录已设置为：{0}</value></data>
+  <data name="Log_InvalidOutputDir" xml:space="preserve"><value>输出目录无效：{0}</value></data>
+  <data name="Log_CannotAddLeaf" xml:space="preserve"><value>无法将探测到的目录名“{0}”添加到所选文件夹：{1}</value></data>
+  <data name="Log_WaitingInspection" xml:space="preserve"><value>正在等待安装包信息加载完成 …</value></data>
+  <data name="Log_StartingExtraction" xml:space="preserve"><value>开始解包：{0}</value></data>
+  <data name="Log_OutputTo" xml:space="preserve"><value>输出到：{0}</value></data>
+  <data name="Log_Done" xml:space="preserve"><value>完成，共 {0} 个文件</value></data>
+  <data name="Log_OutputDirectory" xml:space="preserve"><value>输出目录：{0}</value></data>
+  <data name="Log_Failed" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="Log_DiagnosticInfo" xml:space="preserve"><value>诊断信息：{0}</value></data>
+  <data name="Log_CannotExtract" xml:space="preserve"><value>无法解包：{0}</value></data>
+  <data name="Log_UnhandledException" xml:space="preserve"><value>未处理的异常：{0}</value></data>
+  <data name="Log_NoActiveTask" xml:space="preserve"><value>当前没有正在进行的解包任务。</value></data>
+  <data name="Log_Canceling" xml:space="preserve"><value>正在取消；将清理不完整的输出 …</value></data>
+  <data name="Log_StartupEngines" xml:space="preserve"><value>UnpackStation 已启动。Inno Setup 使用 innoextract，其他 exe 文件使用 7z.dll，msi 使用 msiexec /a 解包；</value></data>
+  <data name="Log_StartupSafety" xml:space="preserve"><value>已启用路径穿越检查、解压炸弹防护和可执行文件的 Mark of the Web 标记。</value></data>
+  <data name="Log_MultipleDrops" xml:space="preserve"><value>一次只能处理一个安装包；将使用第一个（共拖入 {0} 个文件）。</value></data>
+  <data name="Log_BusySource" xml:space="preserve"><value>正在解包，无法更改源文件。</value></data>
+  <data name="Log_OutputMissing" xml:space="preserve"><value>输出目录不存在，未打开：{0}</value></data>
+  <data name="Log_OpenOutputFailed" xml:space="preserve"><value>打开输出目录失败：{0}</value></data>
+  <data name="Log_DiagnosticsCopied" xml:space="preserve"><value>诊断信息已复制到剪贴板。</value></data>
+  <data name="Log_DiagnosticsCopyFailed" xml:space="preserve"><value>复制诊断信息失败：{0}</value></data>
+  <data name="FileDialog_Title" xml:space="preserve"><value>选择安装包</value></data>
+  <data name="FileDialog_Filter" xml:space="preserve"><value>安装包 (*.exe;*.msi)|*.exe;*.msi|所有文件 (*.*)|*.*</value></data>
+  <data name="FolderDialog_Title" xml:space="preserve"><value>选择输出目录</value></data>
+
+  <data name="Crash_Title" xml:space="preserve"><value>UnpackStation - 发生未处理的异常</value></data>
+  <data name="Crash_CopyButton" xml:space="preserve"><value>复制诊断信息</value></data>
+  <data name="Crash_CopySuccess" xml:space="preserve"><value>诊断信息已复制到剪贴板。</value></data>
+  <data name="Crash_CopyFailed" xml:space="preserve"><value>复制失败：{0}</value></data>
+  <data name="Crash_OKButton" xml:space="preserve"><value>确定</value></data>
+
+  <data name="About_Title" xml:space="preserve"><value>关于 UnpackStation</value></data>
+  <data name="About_Description" xml:space="preserve"><value>无需运行安装程序，即可将安装包解包到指定目录。</value></data>
+  <data name="About_SupportedTitle" xml:space="preserve"><value>支持的安装包格式与引擎</value></data>
+  <data name="About_FormatInno" xml:space="preserve"><value>Inno Setup（.exe）：随附的 innoextract 1.13.0 直接读取安装数据，绝不运行安装程序。</value></data>
+  <data name="About_FormatExe" xml:space="preserve"><value>NSIS、CAB SFX、7z、ZIP 和其他归档 SFX（.exe）：随附的 7z.dll 通过内容签名探测格式。</value></data>
+  <data name="About_FormatMsi" xml:space="preserve"><value>Windows Installer（.msi）：使用系统 msiexec /a 管理安装（不含随附引擎）。</value></data>
+  <data name="About_7zTitle" xml:space="preserve"><value>7-Zip 许可声明（LGPL）</value></data>
+  <data name="About_7z1" xml:space="preserve"><value>1. 本软件仅通过动态加载方式使用 7-Zip 的部分功能（7z.dll）；不会安装或注册 7-Zip。</value></data>
+  <data name="About_7z2" xml:space="preserve"><value>2. 7-Zip 采用 GNU LGPL 许可（部分代码受 unRAR 限制或采用 BSD 许可）。</value></data>
+  <data name="About_7z3" xml:space="preserve"><value>3. 7-Zip 源代码见 www.7-zip.org。</value></data>
+  <data name="About_7zNote" xml:space="preserve"><value>随附的 engines/7z/License.txt 是 7z.dll 二进制再分发的权威依据。</value></data>
+  <data name="About_InnoTitle" xml:space="preserve"><value>innoextract 许可声明（zlib/libpng）</value></data>
+  <data name="About_Inno1" xml:space="preserve"><value>1. Inno Setup 解包通过子进程使用随附的 innoextract 1.13.0；不是 innounp。</value></data>
+  <data name="About_Inno2" xml:space="preserve"><value>2. innoextract 采用 zlib/libpng 许可（宽松许可，不是 GPL/AGPL）。</value></data>
+  <data name="About_Inno3" xml:space="preserve"><value>3. 源代码：github.com/crazy-max/innoextract（Daniel Scharrer 的 innoextract 分支）；随附的 engines/innoextract/LICENSE.txt 为权威依据。</value></data>
+  <data name="About_InnoNote" xml:space="preserve"><value>本工具不使用 innounp（GPLv3），不复制 UniExtract2 代码，也没有 GPL/AGPL 依赖。</value></data>
+  <data name="About_SecurityTitle" xml:space="preserve"><value>安全提示</value></data>
+  <data name="About_SecurityMessage" xml:space="preserve"><value>解包出的可执行文件会添加 Mark of the Web；程序始终以普通权限运行，且绝不自动运行任何解包出的程序。</value></data>
+
+  <data name="Warning_Prefix" xml:space="preserve"><value>警告：</value></data>
+  <data name="Progress_Loading7z" xml:space="preserve"><value>正在加载 7-Zip 引擎 …</value></data>
+  <data name="Progress_DetectingFormat" xml:space="preserve"><value>正在探测包格式 …</value></data>
+  <data name="Progress_IdentifiedFormat" xml:space="preserve"><value>已识别为 {0} 安装包</value></data>
+  <data name="Progress_InnoExtracting" xml:space="preserve"><value>正在使用 innoextract 解包 Inno Setup …</value></data>
+  <data name="Progress_MsiExtracting" xml:space="preserve"><value>正在执行系统 Windows Installer 管理安装 …</value></data>
+  <data name="Progress_Organizing" xml:space="preserve"><value>正在整理输出目录 …</value></data>
+  <data name="Progress_Finalizing" xml:space="preserve"><value>正在完成解包文件处理 …</value></data>
+  <data name="Progress_RestartRequired" xml:space="preserve"><value>警告：系统提示需要重启才能完成配置，但文件已解包。</value></data>
+  <data name="Progress_ByteSizeUnknown" xml:space="preserve"><value>字节大小未知</value></data>
+  <data name="Progress_Files" xml:space="preserve"><value>{0} 个文件</value></data>
+  <data name="Progress_FileCount" xml:space="preserve"><value>{0} / {1} 个文件</value></data>
+  <data name="Progress_Warning" xml:space="preserve"><value>警告：{0}</value></data>
+</root>

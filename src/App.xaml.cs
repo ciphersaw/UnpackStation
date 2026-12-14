@@ -2,6 +2,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using UnpackStation.Localization;
 
 namespace UnpackStation;
 
@@ -10,6 +11,7 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        LanguageService.Instance.Initialize();
         // Unhandled exceptions on the UI thread
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         // Unhandled exceptions on background threads
@@ -22,7 +24,7 @@ public partial class App : Application
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         WriteCrashLog("Dispatcher", e.Exception);
-        ShowCrashReport("An unhandled exception occurred; the operation has been aborted.", "Dispatcher", e.Exception);
+        ShowCrashReport(LanguageText.Get("Notice_CrashDispatcher"), "Dispatcher", e.Exception);
         // Mark as handled and keep running; the user can copy the diagnostic information and decide whether to close
         e.Handled = true;
     }
@@ -39,7 +41,7 @@ public partial class App : Application
         try
         {
             Application.Current?.Dispatcher.Invoke(
-                () => ShowCrashReport("An unhandled exception occurred in a background task.", "AppDomain", ex));
+                () => ShowCrashReport(LanguageText.Get("Notice_CrashDomain"), "AppDomain", ex));
         }
         catch (Exception)
         {
@@ -71,8 +73,8 @@ public partial class App : Application
         {
             // Fall back to the system message box if the report window itself cannot be created, so the user at least knows what happened
             MessageBox.Show($"{summary}{Environment.NewLine}{Environment.NewLine}" +
-                            $"Details: {CrashReportWindow.CrashLogPath}",
-                "UnpackStation", MessageBoxButton.OK, MessageBoxImage.Error);
+                            LanguageText.Get("Crash_DetailsLabel", CrashReportWindow.CrashLogPath),
+                LanguageText.Get("App_Title"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

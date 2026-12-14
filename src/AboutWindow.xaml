@@ -4,8 +4,9 @@
                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:loc="clr-namespace:UnpackStation.Localization"
                  mc:Ignorable="d"
-                 Title="About UnpackStation"
+                 Title="{loc:Loc Key=About_Title}"
                  Icon="pack://application:,,,/Assets/Icons/AppIcon-256.png"
                  Width="640" Height="520"
                  MinWidth="480" MinHeight="380"
@@ -21,7 +22,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="About UnpackStation" FontSize="14">
+        <ui:TitleBar Grid.Row="0" Title="{loc:Loc Key=About_Title}" FontSize="14">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/Icons/AppIcon-256.png" Margin="0,0,-6,0" />
             </ui:TitleBar.Icon>
@@ -35,10 +36,10 @@
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0">
-                <ui:TextBlock Text="UnpackStation" FontSize="22" FontWeight="SemiBold"
+                <ui:TextBlock Text="{loc:Loc Key=App_Title}" FontSize="22" FontWeight="SemiBold"
                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                 <ui:TextBlock Margin="0,6,0,0"
-                              Text="Extracts installer packages to a chosen directory without running the installer."
+                              Text="{loc:Loc Key=About_Description}"
                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
@@ -47,46 +48,46 @@
                      BorderThickness="1">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <ui:TextBlock Text="Supported package formats and engines"
+                        <ui:TextBlock Text="{loc:Loc Key=About_SupportedTitle}"
                                       Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="Inno Setup (.exe): bundled innoextract 1.13.0 reads the installer data directly; the setup is never run." />
+                                      Text="{loc:Loc Key=About_FormatInno}" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="NSIS, CAB SFX, 7z, ZIP and other archive SFX (.exe): bundled 7z.dll detects the format by content signature." />
+                                      Text="{loc:Loc Key=About_FormatExe}" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,16" Style="{StaticResource LabelStyle}"
-                                      Text="Windows Installer (.msi): the system msiexec /a administrative install (no bundled engine)." />
+                                      Text="{loc:Loc Key=About_FormatMsi}" />
 
-                        <ui:TextBlock Text="7-Zip License Notice (LGPL)"
+                        <ui:TextBlock Text="{loc:Loc Key=About_7zTitle}"
                                       Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="1. This software uses part of 7-Zip (7z.dll) via dynamic loading only; it does not install or register 7-Zip." />
+                                      Text="{loc:Loc Key=About_7z1}" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="2. 7-Zip is licensed under the GNU LGPL (some code is subject to the unRAR restriction or uses the BSD license)." />
+                                      Text="{loc:Loc Key=About_7z2}" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="3. The 7-Zip source code is available at www.7-zip.org." />
+                                      Text="{loc:Loc Key=About_7z3}" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,16" Style="{StaticResource CaptionStyle}"
-                                      Text="The shipped engines/7z/License.txt governs binary redistribution of 7z.dll." />
+                                      Text="{loc:Loc Key=About_7zNote}" />
 
-                        <ui:TextBlock Text="innoextract License Notice (zlib/libpng)"
+                        <ui:TextBlock Text="{loc:Loc Key=About_InnoTitle}"
                                       Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="1. Inno Setup extraction uses the bundled innoextract 1.13.0 via a child process; it is not innounp." />
+                                      Text="{loc:Loc Key=About_Inno1}" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="2. innoextract is licensed under the zlib/libpng license (permissive, not GPL/AGPL)." />
+                                      Text="{loc:Loc Key=About_Inno2}" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"
-                                      Text="3. Source: github.com/crazy-max/innoextract (fork of Daniel Scharrer's innoextract); the shipped engines/innoextract/LICENSE.txt is authoritative." />
+                                      Text="{loc:Loc Key=About_Inno3}" />
                         <ui:TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionStyle}"
-                                      Text="This tool does not use innounp (GPLv3), does not copy UniExtract2 code, and introduces no GPL/AGPL dependencies." />
+                                      Text="{loc:Loc Key=About_InnoNote}" />
 
                         <ui:InfoBar Margin="0,16,0,0" IsClosable="False" Severity="Informational"
-                                    Title="Security note"
-                                    Message="Extracted executables are tagged with Mark of the Web; the program always runs with normal privileges and never automatically runs any extracted program." />
+                                    Title="{loc:Loc Key=About_SecurityTitle}"
+                                    Message="{loc:Loc Key=About_SecurityMessage}" />
                     </StackPanel>
                 </ScrollViewer>
             </ui:Card>
 
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-                <ui:Button Width="100" Content="Close" Appearance="Primary"
+                <ui:Button Width="100" Content="{loc:Loc Key=Button_Close}" Appearance="Primary"
                            FontSize="13" Height="34" CornerRadius="6"
                            IsCancel="True" Click="Close_Click" />
             </StackPanel>

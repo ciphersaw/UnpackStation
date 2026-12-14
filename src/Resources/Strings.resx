@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="App_Title" xml:space="preserve"><value>UnpackStation</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Language_Label" xml:space="preserve"><value>Language</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Language_Chinese" xml:space="preserve"><value>简体中文</value></data>
+
+  <data name="Button_Browse" xml:space="preserve"><value>Browse</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Button_ClearLog" xml:space="preserve"><value>Clear</value></data>
+  <data name="Button_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Button_CopyDiagnostics" xml:space="preserve"><value>Copy diagnostics</value></data>
+  <data name="Button_OpenOutput" xml:space="preserve"><value>Open output</value></data>
+  <data name="Button_StartExtraction" xml:space="preserve"><value>Start extraction</value></data>
+  <data name="Button_About" xml:space="preserve"><value>About</value></data>
+
+  <data name="Main_DropZone_Hint" xml:space="preserve"><value>Drag an .exe or .msi package here, or click to browse</value></data>
+  <data name="Main_DropZone_Prompt" xml:space="preserve"><value>Drop an installer package here, or click to choose a file</value></data>
+  <data name="Main_PackageDetails_Title" xml:space="preserve"><value>Package details</value></data>
+  <data name="Main_PackageDetails_Subtitle" xml:space="preserve"><value>Format, engine and install metadata detected from the selected file</value></data>
+  <data name="Main_PackageDetails_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Main_PackageDetails_Engine" xml:space="preserve"><value>Engine</value></data>
+  <data name="Main_PackageDetails_Entries" xml:space="preserve"><value>Entries</value></data>
+  <data name="Main_PackageDetails_InstallPath" xml:space="preserve"><value>Install path</value></data>
+  <data name="Main_Warning_Title" xml:space="preserve"><value>Compatibility note</value></data>
+  <data name="Main_OutputFolder" xml:space="preserve"><value>Output folder</value></data>
+  <data name="Main_Output_Placeholder" xml:space="preserve"><value>Choose the extraction folder</value></data>
+  <data name="Main_Log_Title" xml:space="preserve"><value>Log</value></data>
+  <data name="Main_CopyDiagnostics_ToolTip" xml:space="preserve"><value>Copy the full technical details of this extraction to the clipboard</value></data>
+  <data name="Main_ClearLog_ToolTip" xml:space="preserve"><value>Clear the log window</value></data>
+
+  <data name="Status_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Status_ReadingPackage" xml:space="preserve"><value>Reading package install information …</value></data>
+  <data name="Status_OutputDirManual" xml:space="preserve"><value>Output directory must be specified manually</value></data>
+  <data name="Status_ReadyToStart" xml:space="preserve"><value>Ready to start extraction</value></data>
+  <data name="Status_ExtractionFailed" xml:space="preserve"><value>Extraction failed</value></data>
+  <data name="Status_NotSupported" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Status_Canceling" xml:space="preserve"><value>Canceling</value></data>
+  <data name="Status_FileCount" xml:space="preserve"><value>{0} files</value></data>
+
+  <data name="Stage_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Stage_Preparing" xml:space="preserve"><value>Preparing</value></data>
+  <data name="Stage_Extracting" xml:space="preserve"><value>Extracting</value></data>
+  <data name="Stage_Organizing" xml:space="preserve"><value>Organizing</value></data>
+  <data name="Stage_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Stage_Failed" xml:space="preserve"><value>Failed</value></data>
+
+  <data name="FileInfo_None" xml:space="preserve"><value>No file selected</value></data>
+  <data name="FileInfo_Format" xml:space="preserve"><value>{0}  ({1})</value></data>
+
+  <data name="Notice_InvalidPath" xml:space="preserve"><value>The file path is invalid; please choose another location and try again.</value></data>
+  <data name="Notice_UnsupportedType" xml:space="preserve"><value>Only .exe and .msi installer packages are supported.</value></data>
+  <data name="Notice_FileNotFound" xml:space="preserve"><value>The file could not be found; please select it again.</value></data>
+  <data name="Notice_DefaultOutputFailed" xml:space="preserve"><value>Cannot determine the output directory automatically; please use the Browse button to set it manually.</value></data>
+  <data name="Notice_InvalidOutputDir" xml:space="preserve"><value>The output directory path is invalid; please choose again.</value></data>
+  <data name="Notice_StartMissingPaths" xml:space="preserve"><value>Please select an installer package and confirm the output directory first.</value></data>
+  <data name="Notice_ExtractionException" xml:space="preserve"><value>An exception occurred during extraction; see the log for details.</value></data>
+  <data name="Notice_ExtractionFailed" xml:space="preserve"><value>Extraction failed.</value></data>
+  <data name="Notice_CrashDispatcher" xml:space="preserve"><value>An unhandled exception occurred; the operation has been aborted.</value></data>
+  <data name="Notice_CrashDomain" xml:space="preserve"><value>An unhandled exception occurred in a background task.</value></data>
+  <data name="Crash_DetailsLabel" xml:space="preserve"><value>Details: {0}</value></data>
+
+  <data name="Log_InvalidPath" xml:space="preserve"><value>Invalid path: {0}</value></data>
+  <data name="Log_UnsupportedType" xml:space="preserve"><value>Unsupported file type {0}; only .exe / .msi are accepted.</value></data>
+  <data name="Log_FileNotFound" xml:space="preserve"><value>File not found: {0}</value></data>
+  <data name="Log_ReadSizeFailed" xml:space="preserve"><value>Failed to read the file size: {0}</value></data>
+  <data name="Log_PackageSection" xml:space="preserve"><value>Package: {0}</value></data>
+  <data name="Log_SelectedFile" xml:space="preserve"><value>Selected file: {0}</value></data>
+  <data name="Log_InitialOutputDir" xml:space="preserve"><value>Initial output directory: {0} (source file's directory, reading package install information …)</value></data>
+  <data name="Log_DefaultOutputFailed" xml:space="preserve"><value>Cannot compute the default output directory: {0}</value></data>
+  <data name="Log_AddedDerivedLeaf" xml:space="preserve"><value>Added the detected directory name to the selected output folder: {0}</value></data>
+  <data name="Log_CurrentOutputDir" xml:space="preserve"><value>Current output directory: {0}</value></data>
+  <data name="Log_ProbeFailed" xml:space="preserve"><value>Failed to read package install information; keeping the current default directory: {0}</value></data>
+  <data name="Log_SetOutputDir" xml:space="preserve"><value>Output directory set to: {0}</value></data>
+  <data name="Log_InvalidOutputDir" xml:space="preserve"><value>Invalid output directory: {0}</value></data>
+  <data name="Log_CannotAddLeaf" xml:space="preserve"><value>Cannot add the detected directory name "{0}" to the selected folder: {1}</value></data>
+  <data name="Log_WaitingInspection" xml:space="preserve"><value>Waiting for package install information to finish loading …</value></data>
+  <data name="Log_StartingExtraction" xml:space="preserve"><value>Starting extraction: {0}</value></data>
+  <data name="Log_OutputTo" xml:space="preserve"><value>Output to: {0}</value></data>
+  <data name="Log_Done" xml:space="preserve"><value>Done, {0} files</value></data>
+  <data name="Log_OutputDirectory" xml:space="preserve"><value>Output directory: {0}</value></data>
+  <data name="Log_Failed" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="Log_DiagnosticInfo" xml:space="preserve"><value>Diagnostic information: {0}</value></data>
+  <data name="Log_CannotExtract" xml:space="preserve"><value>Cannot extract: {0}</value></data>
+  <data name="Log_UnhandledException" xml:space="preserve"><value>Unhandled exception: {0}</value></data>
+  <data name="Log_NoActiveTask" xml:space="preserve"><value>There is no extraction task in progress.</value></data>
+  <data name="Log_Canceling" xml:space="preserve"><value>Canceling; incomplete output will be cleaned up …</value></data>
+  <data name="Log_StartupEngines" xml:space="preserve"><value>UnpackStation started. Inno Setup uses innoextract, other exe files use 7z.dll, msi uses msiexec /a for extraction;</value></data>
+  <data name="Log_StartupSafety" xml:space="preserve"><value>Path traversal checks, decompression bomb protection, and Mark of the Web tagging for executables are enabled.</value></data>
+  <data name="Log_MultipleDrops" xml:space="preserve"><value>Only one installer package at a time; taking the first ({0} files were dropped).</value></data>
+  <data name="Log_BusySource" xml:space="preserve"><value>Extraction in progress; the source file cannot be changed.</value></data>
+  <data name="Log_OutputMissing" xml:space="preserve"><value>Output directory does not exist; not opening: {0}</value></data>
+  <data name="Log_OpenOutputFailed" xml:space="preserve"><value>Failed to open the output directory: {0}</value></data>
+  <data name="Log_DiagnosticsCopied" xml:space="preserve"><value>Diagnostic information copied to the clipboard.</value></data>
+  <data name="Log_DiagnosticsCopyFailed" xml:space="preserve"><value>Failed to copy diagnostic information: {0}</value></data>
+  <data name="FileDialog_Title" xml:space="preserve"><value>Select an installer package</value></data>
+  <data name="FileDialog_Filter" xml:space="preserve"><value>Installer packages (*.exe;*.msi)|*.exe;*.msi|All files (*.*)|*.*</value></data>
+  <data name="FolderDialog_Title" xml:space="preserve"><value>Select an output directory</value></data>
+
+  <data name="Crash_Title" xml:space="preserve"><value>UnpackStation - An unhandled exception occurred</value></data>
+  <data name="Crash_CopyButton" xml:space="preserve"><value>Copy diagnostic information</value></data>
+  <data name="Crash_CopySuccess" xml:space="preserve"><value>Diagnostic information copied to the clipboard.</value></data>
+  <data name="Crash_CopyFailed" xml:space="preserve"><value>Copy failed: {0}</value></data>
+  <data name="Crash_OKButton" xml:space="preserve"><value>OK</value></data>
+
+  <data name="About_Title" xml:space="preserve"><value>About UnpackStation</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Extracts installer packages to a chosen directory without running the installer.</value></data>
+  <data name="About_SupportedTitle" xml:space="preserve"><value>Supported package formats and engines</value></data>
+  <data name="About_FormatInno" xml:space="preserve"><value>Inno Setup (.exe): bundled innoextract 1.13.0 reads the installer data directly; the setup is never run.</value></data>
+  <data name="About_FormatExe" xml:space="preserve"><value>NSIS, CAB SFX, 7z, ZIP and other archive SFX (.exe): bundled 7z.dll detects the format by content signature.</value></data>
+  <data name="About_FormatMsi" xml:space="preserve"><value>Windows Installer (.msi): the system msiexec /a administrative install (no bundled engine).</value></data>
+  <data name="About_7zTitle" xml:space="preserve"><value>7-Zip License Notice (LGPL)</value></data>
+  <data name="About_7z1" xml:space="preserve"><value>1. This software uses part of 7-Zip (7z.dll) via dynamic loading only; it does not install or register 7-Zip.</value></data>
+  <data name="About_7z2" xml:space="preserve"><value>2. 7-Zip is licensed under the GNU LGPL (some code is subject to the unRAR restriction or uses the BSD license).</value></data>
+  <data name="About_7z3" xml:space="preserve"><value>3. The 7-Zip source code is available at www.7-zip.org.</value></data>
+  <data name="About_7zNote" xml:space="preserve"><value>The shipped engines/7z/License.txt governs binary redistribution of 7z.dll.</value></data>
+  <data name="About_InnoTitle" xml:space="preserve"><value>innoextract License Notice (zlib/libpng)</value></data>
+  <data name="About_Inno1" xml:space="preserve"><value>1. Inno Setup extraction uses the bundled innoextract 1.13.0 via a child process; it is not innounp.</value></data>
+  <data name="About_Inno2" xml:space="preserve"><value>2. innoextract is licensed under the zlib/libpng license (permissive, not GPL/AGPL).</value></data>
+  <data name="About_Inno3" xml:space="preserve"><value>3. Source: github.com/crazy-max/innoextract (fork of Daniel Scharrer's innoextract); the shipped engines/innoextract/LICENSE.txt is authoritative.</value></data>
+  <data name="About_InnoNote" xml:space="preserve"><value>This tool does not use innounp (GPLv3), does not copy UniExtract2 code, and introduces no GPL/AGPL dependencies.</value></data>
+  <data name="About_SecurityTitle" xml:space="preserve"><value>Security note</value></data>
+  <data name="About_SecurityMessage" xml:space="preserve"><value>Extracted executables are tagged with Mark of the Web; the program always runs with normal privileges and never automatically runs any extracted program.</value></data>
+
+  <data name="Warning_Prefix" xml:space="preserve"><value>Warning: </value></data>
+  <data name="Progress_Loading7z" xml:space="preserve"><value>Loading the 7-Zip engine …</value></data>
+  <data name="Progress_DetectingFormat" xml:space="preserve"><value>Detecting the packaging format …</value></data>
+  <data name="Progress_IdentifiedFormat" xml:space="preserve"><value>Identified as a {0} installer package</value></data>
+  <data name="Progress_InnoExtracting" xml:space="preserve"><value>Inno Setup package with innoextract …</value></data>
+  <data name="Progress_MsiExtracting" xml:space="preserve"><value>System Windows Installer administrative install …</value></data>
+  <data name="Progress_Organizing" xml:space="preserve"><value>Organizing the output directory …</value></data>
+  <data name="Progress_Finalizing" xml:space="preserve"><value>Finalizing extracted files …</value></data>
+  <data name="Progress_RestartRequired" xml:space="preserve"><value>Warning: the system indicates a restart is required to finish configuration, but the files have been extracted.</value></data>
+  <data name="Progress_ByteSizeUnknown" xml:space="preserve"><value>Byte size unknown</value></data>
+  <data name="Progress_Files" xml:space="preserve"><value>{0} files</value></data>
+  <data name="Progress_FileCount" xml:space="preserve"><value>{0} / {1} files</value></data>
+  <data name="Progress_Warning" xml:space="preserve"><value>Warning: {0}</value></data>
+</root>
