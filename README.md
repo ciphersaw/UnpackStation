@@ -42,15 +42,28 @@ Supported package formats and how they are handled:
 Drop an `.exe` / `.msi` onto the window or click the drop zone to pick a file, confirm
 the output directory, then click **Start extraction**.
 
-The interface supports English and Simplified Chinese. Open the settings flyout from
+The interface supports English and Simplified Chinese. Open the settings window from
 the large gear button beside the top drop zone and use the **Language** combo box to
-switch; the change takes effect immediately and is saved under
-`%LOCALAPPDATA%\UnpackStation\language.json` for the next launch. If no choice has been
+switch; the change takes effect immediately and is saved under the formatted
+`%LOCALAPPDATA%\UnpackStation\settings.json` for the next launch. If no choice has been
 saved, Chinese is selected only when the system UI culture is Chinese.
 UI text (statuses, notices, About and crash reports) follows the selected language;
 compatibility notes emitted by the engines and diagnostic logs keep their original
-technical wording for troubleshooting. The same settings flyout contains the **About**
+technical wording for troubleshooting. The same settings window contains the **About**
 entry, which opens the existing About window.
+
+**Default extraction location** decides the parent folder used whenever a new package is
+selected. Two modes are available:
+
+- **Follow package directory**: the default; uses the folder containing the installer
+  package, with nothing to fill in.
+- **Custom path**: a user-chosen parent folder, e.g. `D:\Program Files`, produces
+  `D:\Program Files\nodejs` for a package named `nodejs`. An empty or invalid path falls
+  back to the package directory.
+
+The choice takes effect immediately (a manually changed output folder is not overwritten)
+and is saved to the same `settings.json` as the language preference. The output folder
+on the main window can still be changed for each extraction.
 
 The default output directory is derived from the package's own install location and
 points to **the directory that actually contains the extracted result**. Files that

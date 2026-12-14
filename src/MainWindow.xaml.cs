@@ -15,6 +15,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
     private readonly Wpf.Ui.SnackbarService _snackbar = new();
     private readonly MainViewModel _viewModel;
+    private SettingsWindow? _settingsWindow;
+    private DateTime _settingsDismissedAt;
 
     private MainViewModel ViewModel => _viewModel;
 
@@ -28,6 +30,15 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
             _viewModel.Dispose();
+        };
+        // The main window is already the active window when this fires, so focus stays here after the settings window closes.
+        Activated += (_, _) =>
+        {
+            if (_settingsWindow is { IsLoaded: true, IsClosing: false } window)
+            {
+                _settingsDismissedAt = DateTime.UtcNow;
+                window.Close();
+            }
         };
 
         _snackbar.SetSnackbarPresenter(RootSnackbarPresenter);
@@ -172,12 +183,24 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void LogBox_TextChanged(object sender, TextChangedEventArgs e) => LogBox.ScrollToEnd();
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
-        SettingsPopup.IsOpen = !SettingsPopup.IsOpen;
-
-    private void About_Click(object sender, RoutedEventArgs e)
+    private void SettingsButton_Click(object sender, RoutedEventArgs e)
     {
-        SettingsPopup.IsOpen = false;
-        new AboutWindow { Owner = this }.ShowDialog();
+        // Non-modal: the main window stays usable and activating it closes the settings window.
+        // Activating the main window happens before this click, so a just-dismissed window must not reopen.
+        if (DateTime.UtcNow - _settingsDismissedAt < TimeSpan.FromMilliseconds(500))
+        {
+            return;
+        }
+
+        if (_settingsWindow is { IsLoaded: true })
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+
+        var window = new SettingsWindow { Owner = this };
+        window.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow = window;
+        window.Show();
     }
 }

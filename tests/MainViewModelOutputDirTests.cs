@@ -1,3 +1,4 @@
+using UnpackStation.Services;
 using UnpackStation.ViewModels;
 using Xunit;
 
@@ -37,6 +38,9 @@ public class MainViewModelOutputDirTests : IDisposable
         return source;
     }
 
+    // A transient settings instance keeps these tests independent of the user's settings.json.
+    private static MainViewModel CreateViewModel() => new(DefaultOutputSettings.CreateTransient());
+
     private static async Task WaitForProbeAsync(MainViewModel vm)
     {
         var deadline = DateTime.UtcNow.AddSeconds(15);
@@ -52,7 +56,7 @@ public class MainViewModelOutputDirTests : IDisposable
     [Fact]
     public async Task SetOutputDir_AfterProbe_AppendsDetectedNameToSelectedParent()
     {
-        var vm = new MainViewModel();
+        using var vm = CreateViewModel();
         vm.SetSourceFile(CreateSource());
         await WaitForProbeAsync(vm);
 
@@ -68,7 +72,7 @@ public class MainViewModelOutputDirTests : IDisposable
     [Fact]
     public async Task SetOutputDir_ParentAlreadyEndsWithDetectedName_DoesNotAppendTwice()
     {
-        var vm = new MainViewModel();
+        using var vm = CreateViewModel();
         vm.SetSourceFile(CreateSource());
         await WaitForProbeAsync(vm);
 
@@ -81,7 +85,7 @@ public class MainViewModelOutputDirTests : IDisposable
     [Fact]
     public async Task SetOutputDir_BeforeProbeFinishes_ProbeUsesSelectedParentForDetectedName()
     {
-        var vm = new MainViewModel();
+        using var vm = CreateViewModel();
         vm.SetSourceFile(CreateSource());
 
         var parent = Path.Combine(_root, "Program Files");
@@ -91,5 +95,48 @@ public class MainViewModelOutputDirTests : IDisposable
         await WaitForProbeAsync(vm);
 
         Assert.Equal(Path.Combine(parent, DetectedName), vm.OutputDir);
+    }
+
+    [Fact]
+    public async Task CustomDefaultLocation_UsesCustomParentPlusDetectedName()
+    {
+        var settings = DefaultOutputSettings.CreateTransient();
+        var custom = Path.Combine(_root, "Program Files");
+        settings.Mode = DefaultOutputMode.CustomDirectory;
+        settings.CustomPath = custom;
+        var vm = new MainViewModel(settings);
+        vm.SetSourceFile(CreateSource());
+
+        Assert.Equal(custom, vm.OutputDir);
+        await WaitForProbeAsync(vm);
+        Assert.Equal(Path.Combine(custom, DetectedName), vm.OutputDir);
+
+        var other = Path.Combine(_root, "Other");
+        settings.CustomPath = other;
+        Assert.Equal(Path.Combine(other, DetectedName), vm.OutputDir);
+
+        settings.Mode = DefaultOutputMode.PackageDirectory;
+        Assert.Equal(Path.Combine(_root, DetectedName), vm.OutputDir);
+        vm.Dispose();
+    }
+
+    [Fact]
+    public async Task CustomDefaultLocation_DoesNotOverrideAManualChoice()
+    {
+        var settings = DefaultOutputSettings.CreateTransient();
+        settings.Mode = DefaultOutputMode.PackageDirectory;
+        var vm = new MainViewModel(settings);
+        vm.SetSourceFile(CreateSource());
+        await WaitForProbeAsync(vm);
+
+        var manual = Path.Combine(_root, "Manual");
+        Directory.CreateDirectory(manual);
+        vm.SetOutputDir(manual);
+
+        settings.Mode = DefaultOutputMode.CustomDirectory;
+        settings.CustomPath = Path.Combine(_root, "Program Files");
+
+        Assert.Equal(Path.Combine(manual, DetectedName), vm.OutputDir);
+        vm.Dispose();
     }
 }

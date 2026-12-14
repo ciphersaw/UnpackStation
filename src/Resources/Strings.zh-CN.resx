@@ -7,6 +7,15 @@
 
   <data name="App_Title" xml:space="preserve"><value>UnpackStation</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>设置</value></data>
+  <data name="Settings_DefaultOutput_Title" xml:space="preserve"><value>默认解压路径</value></data>
+  <data name="Settings_DefaultOutput_Description" xml:space="preserve"><value>选择新安装包时生效；主界面中的输出目录仍可手动修改。</value></data>
+  <data name="Settings_Mode_PackageDirectory" xml:space="preserve"><value>跟随安装包目录</value></data>
+  <data name="Settings_Mode_PackageDirectory_Hint" xml:space="preserve"><value>解压到安装包所在目录，无需填写路径。</value></data>
+  <data name="Settings_Mode_CustomDirectory" xml:space="preserve"><value>自定义路径</value></data>
+  <data name="Settings_About_Hint" xml:space="preserve"><value>支持的格式、引擎与许可声明</value></data>
+  <data name="Settings_CustomPath_Placeholder" xml:space="preserve"><value>选择或填写上级目录</value></data>
+  <data name="Settings_CustomPath_InvalidTitle" xml:space="preserve"><value>路径不可用</value></data>
+  <data name="Settings_CustomPath_InvalidMessage" xml:space="preserve"><value>自定义路径为空或无效，设置有效目录前暂时使用安装包所在目录。</value></data>
   <data name="Language_Label" xml:space="preserve"><value>语言</value></data>
   <data name="Language_English" xml:space="preserve"><value>English</value></data>
   <data name="Language_Chinese" xml:space="preserve"><value>简体中文</value></data>
@@ -72,7 +81,7 @@
   <data name="Log_ReadSizeFailed" xml:space="preserve"><value>无法读取文件大小：{0}</value></data>
   <data name="Log_PackageSection" xml:space="preserve"><value>包：{0}</value></data>
   <data name="Log_SelectedFile" xml:space="preserve"><value>已选择文件：{0}</value></data>
-  <data name="Log_InitialOutputDir" xml:space="preserve"><value>初始输出目录：{0}（源文件所在目录，正在读取安装包信息 …）</value></data>
+  <data name="Log_InitialOutputDir" xml:space="preserve"><value>初始输出目录：{0}（正在读取安装包信息 …）</value></data>
   <data name="Log_DefaultOutputFailed" xml:space="preserve"><value>无法计算默认输出目录：{0}</value></data>
   <data name="Log_AddedDerivedLeaf" xml:space="preserve"><value>已将探测到的目录名添加到所选输出文件夹：{0}</value></data>
   <data name="Log_CurrentOutputDir" xml:space="preserve"><value>当前输出目录：{0}</value></data>
@@ -102,6 +111,7 @@
   <data name="FileDialog_Title" xml:space="preserve"><value>选择安装包</value></data>
   <data name="FileDialog_Filter" xml:space="preserve"><value>安装包 (*.exe;*.msi)|*.exe;*.msi|所有文件 (*.*)|*.*</value></data>
   <data name="FolderDialog_Title" xml:space="preserve"><value>选择输出目录</value></data>
+  <data name="FolderDialog_DefaultOutput_Title" xml:space="preserve"><value>选择默认解压目录</value></data>
 
   <data name="Crash_Title" xml:space="preserve"><value>UnpackStation - 发生未处理的异常</value></data>
   <data name="Crash_CopyButton" xml:space="preserve"><value>复制诊断信息</value></data>

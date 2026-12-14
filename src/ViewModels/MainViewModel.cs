@@ -22,6 +22,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private static readonly Regex IdentifiedFormatDetail = new(@"^Identified as a (.+) installer package$");
 
     private readonly StringBuilder _logBuilder = new();
+    private readonly DefaultOutputSettings _outputSettings;
     private CancellationTokenSource? _cts;
     private int _lastProgressBucket = -1;
     private string _lastStatusMessage = string.Empty;
@@ -69,10 +70,16 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(OpenOutputCommand))]
     private bool canOpenOutput;
 
-    public MainViewModel()
+    public MainViewModel() : this(DefaultOutputSettings.Instance)
     {
+    }
+
+    internal MainViewModel(DefaultOutputSettings outputSettings)
+    {
+        _outputSettings = outputSettings;
         FileInfoText = LanguageText.Get("FileInfo_None");
         LanguageService.Instance.LanguageChanged += OnLanguageChanged;
+        _outputSettings.SettingsChanged += OnDefaultOutputSettingsChanged;
     }
 
     /// <summary>Raised when the UI needs to show a notice, so the ViewModel does not reference MessageBox directly.</summary>
@@ -118,7 +125,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     private bool CanStart => SourcePath is not null && !IsBusy;
 
-    public void Dispose() => LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
+    public void Dispose()
+    {
+        LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
+        _outputSettings.SettingsChanged -= OnDefaultOutputSettingsChanged;
+    }
 
     /// <summary>Sets the source file path passed in by the UI (drag-and-drop or file dialog).</summary>
     public void SetSourceFile(string path)
@@ -192,7 +203,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         // First provide an immediately usable fallback, then asynchronously read the package layout to decide whether to add a layer.
         try
         {
-            OutputDir = OutputDirectoryResolver.Resolve(fullPath);
+            OutputDir = _outputSettings.ResolveBaseDirectory(fullPath);
             AppendLog(LanguageText.Get("Log_InitialOutputDir", OutputDir));
             SetStatus("Status_ReadingPackage");
         }
@@ -210,7 +221,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Asynchronously reads the package's default install location / entry structure and adds a layer under the source file's directory when needed.
+    /// Asynchronously reads the package's default install location / entry structure and adds a layer under the configured default parent folder when needed.
     /// If probing fails or the file has changed, always keep the current default directory; never block use because of metadata reading.
     /// </summary>
     private async Task InspectDefaultOutputAsync(string fullPath, int generation)
@@ -234,9 +245,10 @@ public partial class MainViewModel : ObservableObject, IDisposable
                     AppendLog(LanguageText.Get("Log_AddedDerivedLeaf", OutputDir));
                 }
             }
-            else if (!string.IsNullOrWhiteSpace(plan.OutputDir))
+            else
             {
-                OutputDir = plan.OutputDir;
+                // Recompute from the current setting as well, so a change made while probing is honored.
+                OutputDir = AppendDerivedLeaf(_outputSettings.ResolveBaseDirectory(fullPath));
             }
 
             ApplyInspection(plan.Info);
@@ -533,6 +545,25 @@ public partial class MainViewModel : ObservableObject, IDisposable
         FileInfoText = FormatFileInfoText();
         OnPropertyChanged(nameof(DropZoneText));
         OnPropertyChanged(nameof(StageText));
+    }
+
+    /// <summary>Applies a changed default extraction location to the current package unless the user picked an output folder manually.</summary>
+    private void OnDefaultOutputSettingsChanged(object? sender, EventArgs e)
+    {
+        if (IsBusy || _outputDirManuallySet || SourcePath is null)
+        {
+            return;
+        }
+
+        try
+        {
+            OutputDir = AppendDerivedLeaf(_outputSettings.ResolveBaseDirectory(SourcePath));
+            AppendLog(LanguageText.Get("Log_CurrentOutputDir", OutputDir));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            AppendLog(LanguageText.Get("Log_DefaultOutputFailed", ex.Message));
+        }
     }
 
     private string FormatFileInfoText() => SourcePath is null

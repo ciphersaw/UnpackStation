@@ -7,6 +7,15 @@
 
   <data name="App_Title" xml:space="preserve"><value>UnpackStation</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_DefaultOutput_Title" xml:space="preserve"><value>Default extraction location</value></data>
+  <data name="Settings_DefaultOutput_Description" xml:space="preserve"><value>Applied when a new package is selected. The output folder on the main window can still be changed.</value></data>
+  <data name="Settings_Mode_PackageDirectory" xml:space="preserve"><value>Follow package directory</value></data>
+  <data name="Settings_Mode_PackageDirectory_Hint" xml:space="preserve"><value>Extract into the folder containing the installer package; nothing to fill in.</value></data>
+  <data name="Settings_Mode_CustomDirectory" xml:space="preserve"><value>Custom path</value></data>
+  <data name="Settings_About_Hint" xml:space="preserve"><value>Supported formats, engines and license notices</value></data>
+  <data name="Settings_CustomPath_Placeholder" xml:space="preserve"><value>Choose or enter a parent folder</value></data>
+  <data name="Settings_CustomPath_InvalidTitle" xml:space="preserve"><value>Path unavailable</value></data>
+  <data name="Settings_CustomPath_InvalidMessage" xml:space="preserve"><value>The custom path is empty or invalid; the package directory is used until a valid folder is set.</value></data>
   <data name="Language_Label" xml:space="preserve"><value>Language</value></data>
   <data name="Language_English" xml:space="preserve"><value>English</value></data>
   <data name="Language_Chinese" xml:space="preserve"><value>简体中文</value></data>
@@ -72,7 +81,7 @@
   <data name="Log_ReadSizeFailed" xml:space="preserve"><value>Failed to read the file size: {0}</value></data>
   <data name="Log_PackageSection" xml:space="preserve"><value>Package: {0}</value></data>
   <data name="Log_SelectedFile" xml:space="preserve"><value>Selected file: {0}</value></data>
-  <data name="Log_InitialOutputDir" xml:space="preserve"><value>Initial output directory: {0} (source file's directory, reading package install information …)</value></data>
+  <data name="Log_InitialOutputDir" xml:space="preserve"><value>Initial output directory: {0} (reading package install information …)</value></data>
   <data name="Log_DefaultOutputFailed" xml:space="preserve"><value>Cannot compute the default output directory: {0}</value></data>
   <data name="Log_AddedDerivedLeaf" xml:space="preserve"><value>Added the detected directory name to the selected output folder: {0}</value></data>
   <data name="Log_CurrentOutputDir" xml:space="preserve"><value>Current output directory: {0}</value></data>
@@ -102,6 +111,7 @@
   <data name="FileDialog_Title" xml:space="preserve"><value>Select an installer package</value></data>
   <data name="FileDialog_Filter" xml:space="preserve"><value>Installer packages (*.exe;*.msi)|*.exe;*.msi|All files (*.*)|*.*</value></data>
   <data name="FolderDialog_Title" xml:space="preserve"><value>Select an output directory</value></data>
+  <data name="FolderDialog_DefaultOutput_Title" xml:space="preserve"><value>Select the default extraction folder</value></data>
 
   <data name="Crash_Title" xml:space="preserve"><value>UnpackStation - An unhandled exception occurred</value></data>
   <data name="Crash_CopyButton" xml:space="preserve"><value>Copy diagnostic information</value></data>

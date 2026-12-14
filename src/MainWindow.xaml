@@ -107,55 +107,6 @@
                     </StackPanel>
                 </ui:Button>
 
-                <Popup x:Name="SettingsPopup"
-                       Placement="Bottom"
-                       PlacementTarget="{Binding ElementName=SettingsButton}"
-                       HorizontalOffset="-132" VerticalOffset="8"
-                       StaysOpen="False"
-                       AllowsTransparency="True"
-                       PopupAnimation="Fade">
-                    <Border Width="268" Padding="12" CornerRadius="8"
-                            Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
-                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            SnapsToDevicePixels="True">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.18" />
-                        </Border.Effect>
-                        <StackPanel>
-                            <ui:TextBlock Text="{loc:Loc Key=Settings_Title}" Style="{StaticResource SectionTitleStyle}"
-                                          FontSize="13" Margin="0,0,0,10" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <ui:TextBlock Text="{loc:Loc Key=Language_Label}" Style="{StaticResource LabelStyle}"
-                                              FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Height="28" MinHeight="28"
-                                          FontSize="12" Padding="8,2" VerticalContentAlignment="Center"
-                                          ItemsSource="{Binding Languages, Source={x:Static loc:LanguageService.Instance}}"
-                                          DisplayMemberPath="DisplayName" SelectedValuePath="Code"
-                                          SelectedValue="{Binding CurrentCode, Source={x:Static loc:LanguageService.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style TargetType="ComboBoxItem">
-                                            <Setter Property="FontSize" Value="12" />
-                                            <Setter Property="Padding" Value="8,4" />
-                                            <Setter Property="VerticalContentAlignment" Value="Center" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                            </Grid>
-                            <Border Height="1" Margin="0,10,0,8"
-                                    Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
-                            <ui:Button Content="{loc:Loc Key=Button_About}" Appearance="Secondary"
-                                       FontSize="12" Height="28" Padding="10,0" CornerRadius="6"
-                                       Icon="{ui:SymbolIcon Symbol=Info24, FontSize=14}"
-                                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                       Click="About_Click" />
-                        </StackPanel>
-                    </Border>
-                </Popup>
             </Grid>
 
             <ui:Card Grid.Row="1" Margin="0,12,0,0" Padding="16,14"

@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.IO;
-using System.Text.Json;
+using UnpackStation.Services;
 
 namespace UnpackStation.Localization;
 
@@ -110,49 +109,15 @@ public sealed class LanguageService : INotifyPropertyChanged
             ? ChineseLanguage
             : DefaultLanguage;
 
-    private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "UnpackStation", "language.json");
-
     private static string? LoadSavedLanguage()
     {
-        try
-        {
-            if (!File.Exists(SettingsPath))
-            {
-                return null;
-            }
-
-            var settings = JsonSerializer.Deserialize<LanguageSettings>(File.ReadAllText(SettingsPath));
-            return IsSupported(settings?.Language) ? settings!.Language : null;
-        }
-        catch (Exception)
-        {
-            return null;
-        }
+        var saved = AppSettingsStore.Load().Language;
+        return IsSupported(saved) ? saved : null;
     }
 
-    private static void SaveLanguage(string languageCode)
-    {
-        try
-        {
-            var path = SettingsPath;
-            var directory = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            File.WriteAllText(path, JsonSerializer.Serialize(new LanguageSettings(languageCode)));
-        }
-        catch (Exception)
-        {
-            // Language choice is a preference; never break the app when the profile is not writable.
-        }
-    }
+    private static void SaveLanguage(string languageCode) =>
+        AppSettingsStore.Update(data => data.Language = languageCode);
 
     private void OnPropertyChanged(string propertyName) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-    private sealed record LanguageSettings(string Language);
 }
