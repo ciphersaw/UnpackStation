@@ -8,6 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>UnpackStation</RootNamespace>
     <AssemblyName>UnpackStation</AssemblyName>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <!-- The bundled 7z.dll is x64 only, so the process bitness must match -->
     <PlatformTarget>x64</PlatformTarget>
     <!-- asInvoker, PerMonitorV2 DPI awareness and long-path support -->

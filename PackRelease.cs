@@ -153,6 +153,15 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
         }
     }
 
+    // MIT requires the license text to accompany distributed binaries.
+    const string licenseEntry = "LICENSE";
+    string licensePath = licenseEntry;
+    if (!File.Exists(licensePath))
+    {
+        Console.Error.WriteLine("Missing repository LICENSE file: " + Path.GetFullPath(licensePath));
+        return 1;
+    }
+
     if (singleFile)
     {
         string[] extras = Directory.GetFiles(publishDir, "*", SearchOption.AllDirectories)
@@ -176,6 +185,7 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
     using (FileStream stream = new FileStream(output, FileMode.CreateNew, FileAccess.Write))
     using (ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Create))
     {
+        bool licenseWritten = false;
         if (singleFile)
         {
             string source = Path.Combine(publishDir, "UnpackStation.exe");
@@ -192,7 +202,16 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
             {
                 string entryName = Path.GetRelativePath(publishDir, file).Replace('\\', '/');
                 archive.CreateEntryFromFile(file, entryName, CompressionLevel.SmallestSize);
+                if (entryName == licenseEntry)
+                {
+                    licenseWritten = true;
+                }
             }
+        }
+
+        if (!licenseWritten)
+        {
+            archive.CreateEntryFromFile(licensePath, licenseEntry, CompressionLevel.SmallestSize);
         }
     }
 
@@ -202,7 +221,7 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
             archive.Entries.Select(e => e.FullName.Replace('\\', '/')),
             StringComparer.Ordinal);
 
-        foreach (string item in required)
+        foreach (string item in required.Append(licenseEntry))
         {
             if (!names.Contains(item))
             {

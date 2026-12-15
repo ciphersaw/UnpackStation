@@ -121,6 +121,8 @@
 
   <data name="About_Title" xml:space="preserve"><value>About UnpackStation</value></data>
   <data name="About_Description" xml:space="preserve"><value>Extracts installer packages to a chosen directory without running the installer.</value></data>
+  <data name="About_ProjectTitle" xml:space="preserve"><value>UnpackStation License (MIT)</value></data>
+  <data name="About_ProjectLicense" xml:space="preserve"><value>UnpackStation is licensed under the MIT License. Copyright (c) 2026 ciphersaw. The shipped LICENSE file contains the full text.</value></data>
   <data name="About_SupportedTitle" xml:space="preserve"><value>Supported package formats and engines</value></data>
   <data name="About_FormatInno" xml:space="preserve"><value>Inno Setup (.exe): bundled innoextract 1.13.0 reads the installer data directly; the setup is never run.</value></data>
   <data name="About_FormatExe" xml:space="preserve"><value>NSIS, CAB SFX, 7z, ZIP and other archive SFX (.exe): bundled 7z.dll detects the format by content signature.</value></data>

@@ -13,6 +13,7 @@ no admin rights, nothing extracted is ever executed.
 [![Engines](https://img.shields.io/badge/Engines-Inno%20Setup%20%7C%20MSI%20%7C%207z-6F42C1?style=flat-square)](#overview)
 [![No execution](https://img.shields.io/badge/Installer%20execution-never-EA4C38?style=flat-square)](#overview)
 [![Stars](https://img.shields.io/github/stars/ciphersaw/UnpackStation?style=flat-square&logo=github)](https://github.com/ciphersaw/UnpackStation/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-ciphersaw%2FUnpackStation-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/ciphersaw/UnpackStation)
 
 English · [简体中文](README.zh-CN.md)
@@ -212,8 +213,10 @@ literals in the test suite are input data for Unicode path handling, not UI text
 
 ## License notices
 
-The same notices are shown in the application's About window. This tool does not use
-innounp (GPLv3), does not copy UniExtract2 code, and has no GPL/AGPL dependencies.
+UnpackStation itself is released under the [MIT License](LICENSE).
+The third-party notices below are also shown in the application's About window. This tool
+does not use innounp (GPLv3), does not copy UniExtract2 code, and has no GPL/AGPL
+dependencies.
 
 ### 7-Zip (LGPL)
 

@@ -48,6 +48,11 @@
                      BorderThickness="1">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
+                        <ui:TextBlock Text="{loc:Loc Key=About_ProjectTitle}"
+                                      Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
+                        <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,16" Style="{StaticResource LabelStyle}"
+                                      Text="{loc:Loc Key=About_ProjectLicense}" />
+
                         <ui:TextBlock Text="{loc:Loc Key=About_SupportedTitle}"
                                       Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
                         <ui:TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource LabelStyle}"

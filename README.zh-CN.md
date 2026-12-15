@@ -13,6 +13,7 @@
 [![引擎](https://img.shields.io/badge/Engines-Inno%20Setup%20%7C%20MSI%20%7C%207z-6F42C1?style=flat-square)](#功能概览)
 [![不执行安装包](https://img.shields.io/badge/Installer%20execution-never-EA4C38?style=flat-square)](#功能概览)
 [![Stars](https://img.shields.io/github/stars/ciphersaw/UnpackStation?style=flat-square&logo=github)](https://github.com/ciphersaw/UnpackStation/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-ciphersaw%2FUnpackStation-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/ciphersaw/UnpackStation)
 
 [English](README.md) · 简体中文
@@ -181,8 +182,8 @@ dotnet run PackRelease.cs -- --mode single <publishDir> <outputZip>
 
 ## 许可声明
 
-应用“关于”窗口中显示相同的声明。本工具不使用 innounp（GPLv3），不复制 UniExtract2
-代码，也没有 GPL/AGPL 依赖。
+UnpackStation 本身采用 [MIT 许可](LICENSE)。应用“关于”窗口中显示以下第三方声明。
+本工具不使用 innounp（GPLv3），不复制 UniExtract2 代码，也没有 GPL/AGPL 依赖。
 
 ### 7-Zip（LGPL）
 
