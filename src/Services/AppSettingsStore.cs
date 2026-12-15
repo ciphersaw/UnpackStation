@@ -7,6 +7,7 @@ namespace UnpackStation.Services;
 internal sealed class AppSettingsData
 {
     public string? Language { get; set; }
+    public string? Theme { get; set; }
     public OutputSettingsData? DefaultOutput { get; set; }
 }
 

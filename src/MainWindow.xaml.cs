@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Win32;
 using UnpackStation.Localization;
+using UnpackStation.Services;
 using UnpackStation.ViewModels;
 using Wpf.Ui.Extensions;
 
@@ -17,18 +18,26 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private readonly MainViewModel _viewModel;
     private SettingsWindow? _settingsWindow;
     private DateTime _settingsDismissedAt;
+    private bool _systemThemeWatcherActive;
 
     private MainViewModel ViewModel => _viewModel;
 
     public MainWindow()
     {
-        Wpf.Ui.Appearance.SystemThemeWatcher.Watch(this);
+        ThemeService.Instance.ThemeChanged += OnThemeChanged;
+        ApplyThemePreference(ThemeService.Instance.CurrentMode);
         InitializeComponent();
 
         _viewModel = new MainViewModel();
         Closed += (_, _) =>
         {
-            Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
+            if (_systemThemeWatcherActive)
+            {
+                Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
+                _systemThemeWatcherActive = false;
+            }
+
+            ThemeService.Instance.ThemeChanged -= OnThemeChanged;
             _viewModel.Dispose();
         };
         // The main window is already the active window when this fires, so focus stays here after the settings window closes.
@@ -87,6 +96,41 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         _viewModel.AppendLog(LanguageText.Get("Log_StartupEngines"));
         _viewModel.AppendLog(LanguageText.Get("Log_StartupSafety"));
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(
+            new Action(() => ApplyThemePreference(ThemeService.Instance.CurrentMode)),
+            System.Windows.Threading.DispatcherPriority.Render);
+
+    private void ApplyThemePreference(AppThemeMode mode)
+    {
+        if (mode == AppThemeMode.FollowSystem)
+        {
+            if (!_systemThemeWatcherActive)
+            {
+                Wpf.Ui.Appearance.SystemThemeWatcher.Watch(
+                    this, Wpf.Ui.Controls.WindowBackdropType.Mica);
+                _systemThemeWatcherActive = true;
+
+                // Watch applies the system theme only when it has no observed windows. When
+                // returning from an explicit theme the window is already loaded, so refresh here.
+                if (IsLoaded)
+                {
+                    ThemeAppearance.Apply(mode);
+                }
+            }
+
+            return;
+        }
+
+        if (_systemThemeWatcherActive)
+        {
+            Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
+            _systemThemeWatcherActive = false;
+        }
+
+        ThemeAppearance.Apply(mode);
     }
 
     private void DropZone_DragEnter(object sender, DragEventArgs e)

@@ -11,12 +11,12 @@
                  Title="{loc:Loc Key=Settings_Title}"
                  Icon="pack://application:,,,/Assets/Icons/AppIcon-256.png"
                  Width="560"
-                 MinWidth="560" MinHeight="546"
-                 Height="546"
+                 MinWidth="560" MinHeight="640"
+                 Height="640"
                  ResizeMode="NoResize"
                  WindowStartupLocation="CenterOwner"
                  ExtendsContentIntoTitleBar="True"
-                 WindowBackdropType="Auto"
+                 WindowBackdropType="Mica"
                  Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
 
     <ui:FluentWindow.Resources>
@@ -114,6 +114,29 @@
                                   ItemsSource="{Binding Languages, Source={x:Static loc:LanguageService.Instance}}"
                                   DisplayMemberPath="DisplayName" SelectedValuePath="Code"
                                   SelectedValue="{Binding CurrentCode, Source={x:Static loc:LanguageService.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </ui:Card>
+
+                <ui:Card Margin="0,12,0,0" MinHeight="84" Padding="16,14"
+                         BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                         BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBlock Grid.Column="0" Text="{loc:Loc Key=Theme_Label}"
+                                      Style="{StaticResource SectionTitleStyle}"
+                                      Margin="0,0,16,0" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" Height="36" MinHeight="36"
+                                  FontSize="13" Padding="8,2" VerticalContentAlignment="Center"
+                                  HorizontalAlignment="Stretch"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding CurrentMode, Source={x:Static services:ThemeService.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <ComboBoxItem Content="{loc:Loc Key=Theme_Dark}" Tag="{x:Static services:AppThemeMode.Dark}" />
+                            <ComboBoxItem Content="{loc:Loc Key=Theme_Light}" Tag="{x:Static services:AppThemeMode.Light}" />
+                            <ComboBoxItem Content="{loc:Loc Key=Theme_FollowSystem}" Tag="{x:Static services:AppThemeMode.FollowSystem}" />
+                        </ComboBox>
                     </Grid>
                 </ui:Card>
 

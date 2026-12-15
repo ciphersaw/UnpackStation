@@ -86,13 +86,14 @@ public class DefaultOutputSettingsTests : IDisposable
     }
 
     [Fact]
-    public void AppSettingsStore_KeepsBothPreferencesInOneIndentedFile()
+    public void AppSettingsStore_KeepsAllPreferencesInOneIndentedFile()
     {
         var path = Path.Combine(_root, "settings.json");
 
         AppSettingsStore.SaveTo(path, new AppSettingsData
         {
             Language = "zh-CN",
+            Theme = "Dark",
             DefaultOutput = new OutputSettingsData
             {
                 Mode = "CustomDirectory",
@@ -102,14 +103,31 @@ public class DefaultOutputSettingsTests : IDisposable
 
         var text = File.ReadAllText(path);
         Assert.Contains("  \"language\": \"zh-CN\"", text);
+        Assert.Contains("  \"theme\": \"Dark\"", text);
         Assert.Contains("  \"defaultOutput\": {", text);
         Assert.Contains("    \"mode\": \"CustomDirectory\"", text);
         Assert.Single(Directory.GetFiles(_root, "*.json"));
 
         var data = AppSettingsStore.LoadFrom(path);
         Assert.Equal("zh-CN", data.Language);
+        Assert.Equal("Dark", data.Theme);
         Assert.Equal("CustomDirectory", data.DefaultOutput?.Mode);
         Assert.Equal(@"D:\Program Files", data.DefaultOutput?.CustomPath);
+    }
+
+    [Fact]
+    public void ThemeService_TransientBroadcastsChanges()
+    {
+        var service = ThemeService.CreateTransient();
+        var changes = 0;
+        service.ThemeChanged += (_, _) => changes++;
+
+        service.CurrentMode = AppThemeMode.Dark;
+        service.CurrentMode = AppThemeMode.FollowSystem;
+        service.CurrentMode = AppThemeMode.FollowSystem;
+
+        Assert.Equal(2, changes);
+        Assert.Equal(AppThemeMode.FollowSystem, service.CurrentMode);
     }
 
     [Fact]

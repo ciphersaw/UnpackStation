@@ -20,6 +20,11 @@
   <data name="Language_English" xml:space="preserve"><value>English</value></data>
   <data name="Language_Chinese" xml:space="preserve"><value>简体中文</value></data>
 
+  <data name="Theme_Label" xml:space="preserve"><value>Theme</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_FollowSystem" xml:space="preserve"><value>Follow system</value></data>
+
   <data name="Button_Browse" xml:space="preserve"><value>Browse</value></data>
   <data name="Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Button_ClearLog" xml:space="preserve"><value>Clear</value></data>

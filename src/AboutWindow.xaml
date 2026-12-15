@@ -13,7 +13,7 @@
                  WindowStartupLocation="CenterOwner"
                  ResizeMode="NoResize"
                  ExtendsContentIntoTitleBar="True"
-                 WindowBackdropType="Auto"
+                 WindowBackdropType="Mica"
                  Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
 
     <Grid>
