@@ -37,11 +37,14 @@
 
         <Grid Grid.Row="1" Margin="20,4,20,20">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0">
+            <!-- Fixed window height: the hint grows the content, so keep it scrollable. -->
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
                 <ui:Card MinHeight="240" Padding="16,14"
                          BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
                          BorderThickness="1">
@@ -140,7 +143,7 @@
                     </Grid>
                 </ui:Card>
 
-                <ui:Button Margin="0,12,0,0" Height="76" CornerRadius="8"
+                <ui:Button Margin="0,12,0,0" Height="70" CornerRadius="8"
                            Padding="16,0" Appearance="Secondary"
                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                            BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
@@ -174,8 +177,9 @@
                     </Grid>
                 </ui:Button>
             </StackPanel>
+            </ScrollViewer>
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
                 <ui:Button Width="100" Content="{loc:Loc Key=Button_Close}" Appearance="Primary"
                            FontSize="13" Height="34" CornerRadius="6"
                            IsCancel="True" Click="Close_Click" />
