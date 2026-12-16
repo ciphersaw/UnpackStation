@@ -40,8 +40,27 @@ Supported package formats and how they are handled:
 
 ## Usage
 
-Drop an `.exe` / `.msi` onto the window or click the drop zone to pick a file, confirm
-the output directory, then click **Start extraction**.
+<p align="center">
+  <img src="docs/assets/UnpackStation-main-window.png" alt="UnpackStation main window before a package is selected" width="1080" />
+</p>
+
+The screenshot above shows the main window before a package is selected. The workflow
+follows the layout from top to bottom:
+
+1. **Choose a package.** Drag an `.exe` / `.msi` onto the top drop zone, or click it to
+   browse. The **Settings** button is beside the drop zone.
+2. **Check the detected information.** After a file is selected, **Package details** fills
+   in **Format**, **Engine**, **Entries** and **Install path** from the package.
+3. **Confirm the output folder.** Review the **Output folder** field and the **Browse**
+   button. The initial value is derived from the package's own install location, and it
+   can still be changed for each extraction.
+4. **Start extraction.** Click **Start extraction**. The status label and progress bar
+   below the buttons show the current phase, starting at **Ready**. **Cancel** stops an
+   active run, and **Open output** becomes available after a successful extraction.
+5. **Review the log.** The **Log** pane records startup, engine and safety information;
+   **Copy diagnostics** and **Clear** are at its upper right.
+
+### Interface settings
 
 The interface supports English and Simplified Chinese. Open the settings window from
 the large gear button beside the top drop zone and use the **Language** combo box to
@@ -53,8 +72,10 @@ compatibility notes emitted by the engines and diagnostic logs keep their origin
 technical wording for troubleshooting. The same settings window contains the **About**
 entry, which opens the existing About window.
 
-**Default extraction location** decides the parent folder used whenever a new package is
-selected. Two modes are available:
+### Default extraction location
+
+This setting decides the parent folder used whenever a new package is selected.
+Two modes are available:
 
 - **Follow package directory**: the default; uses the folder containing the installer
   package, with nothing to fill in.
@@ -65,6 +86,8 @@ selected. Two modes are available:
 The choice takes effect immediately (a manually changed output folder is not overwritten)
 and is saved to the same `settings.json` as the language preference. The output folder
 on the main window can still be changed for each extraction.
+
+### Extraction behavior and safety
 
 The default output directory is derived from the package's own install location and
 points to **the directory that actually contains the extracted result**. Files that
