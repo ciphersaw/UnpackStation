@@ -6,7 +6,6 @@ namespace UnpackStation.Localization;
 /// <summary>Access to UI strings from both XAML bindings and code, without referencing UI types.</summary>
 public static class LanguageText
 {
-    private const string NeutralLanguage = "en-US";
     private static readonly ResourceManager Resources =
         new("UnpackStation.Resources.Strings", typeof(LanguageText).Assembly);
 
@@ -17,9 +16,7 @@ public static class LanguageText
     /// <summary>Gets a string in an explicit language. Used by tests to avoid changing process-wide culture.</summary>
     public static string GetForLanguage(string languageCode, string key, params object?[] args)
     {
-        var culture = string.Equals(languageCode, NeutralLanguage, StringComparison.OrdinalIgnoreCase)
-            ? CultureInfo.GetCultureInfo(NeutralLanguage)
-            : CultureInfo.GetCultureInfo(languageCode);
+        var culture = CultureInfo.GetCultureInfo(languageCode);
         return Get(culture, key, args);
     }
 

@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -270,7 +269,6 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
             ApplyInspection(new PackageInspectionInfo
             {
-                Decision = "Unavailable",
                 Warning = ex.Message
             });
             AppendLog(LanguageText.Get("Log_ProbeFailed", ex.Message));

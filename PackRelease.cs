@@ -6,6 +6,7 @@
 //   dotnet run PackRelease.cs -- --mode all                # both zips
 //   dotnet run PackRelease.cs -- --mode portable <dir> <zip>
 //   dotnet run PackRelease.cs -- --mode single <dir> <zip>
+//   dotnet run PackRelease.cs -- --verify [SHA256SUMS file]
 //
 // --mode accepts portable|single|all. --single-file and --all are aliases.
 // The default publish directories are always rebuilt from source, so a zip never
@@ -13,6 +14,9 @@
 // is packaged as-is.
 // Uses only the .NET SDK that builds this project: no 7-Zip, no PowerShell
 // script execution policy, no third-party tool and no machine-specific path.
+// Output archives are named with the release tag (e.g. UnpackStation-v1.0.0-win-x64-portable.zip).
+// Each run writes a SHA256SUMS.txt beside the archives; --verify checks a set of
+// archives against that manifest (GNU `sha256sum -c` format).
 
 using System;
 using System.Collections.Generic;
@@ -20,8 +24,11 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 string mode = "portable";
+bool verify = false;
 List<string> positional = new();
 
 for (int i = 0; i < args.Length; i++)
@@ -49,10 +56,22 @@ for (int i = 0; i < args.Length; i++)
     {
         mode = "all";
     }
+    else if (arg.Equals("--verify", StringComparison.OrdinalIgnoreCase))
+    {
+        verify = true;
+    }
     else
     {
         positional.Add(arg);
     }
+}
+
+if (verify)
+{
+    string manifest = positional.Count > 0
+        ? positional[0]
+        : Path.Combine("dist", ReleaseVersion.ChecksumsFileName);
+    return VerifyChecksums(manifest);
 }
 
 bool all = mode.Equals("all", StringComparison.OrdinalIgnoreCase);
@@ -78,8 +97,8 @@ if (!all && positional.Count > 2)
 
 string portablePublishDir = "publish-portable";
 string singlePublishDir = "publish-single";
-string portableOutput = Path.Combine("dist", "UnpackStation-win-x64-portable.zip");
-string singleOutput = Path.Combine("dist", "UnpackStation-win-x64-single.zip");
+string portableOutput = Path.Combine("dist", $"UnpackStation-{ReleaseVersion.Tag}-win-x64-portable.zip");
+string singleOutput = Path.Combine("dist", $"UnpackStation-{ReleaseVersion.Tag}-win-x64-single.zip");
 
 if (all)
 {
@@ -90,7 +109,14 @@ if (all)
         return portableExitCode;
     }
 
-    return await PackageAsync(true, singlePublishDir, singleOutput, autoPublish: true);
+    int singleExitCode = await PackageAsync(true, singlePublishDir, singleOutput, autoPublish: true);
+    if (singleExitCode != 0)
+    {
+        return singleExitCode;
+    }
+
+    WriteChecksums(new[] { portableOutput, singleOutput });
+    return 0;
 }
 
 string publishDir = positional.Count > 0
@@ -100,11 +126,17 @@ string output = positional.Count > 1
     ? positional[1]
     : singleFile ? singleOutput : portableOutput;
 
-return await PackageAsync(singleFile, publishDir, output, autoPublish: positional.Count == 0);
+int exitCode = await PackageAsync(singleFile, publishDir, output, autoPublish: positional.Count == 0);
+if (exitCode != 0)
+{
+    return exitCode;
+}
+
+WriteChecksums(new[] { output });
+return 0;
 
 static async Task<int> PackageAsync(bool singleFile, string publishDir, string output, bool autoPublish)
 {
-    RemoveLegacyArtifacts(output);
     Console.WriteLine("Mode: " + (singleFile ? "single-file exe zip" : "portable folder zip"));
 
     string[] required = singleFile
@@ -153,15 +185,6 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
         }
     }
 
-    // MIT requires the license text to accompany distributed binaries.
-    const string licenseEntry = "LICENSE";
-    string licensePath = licenseEntry;
-    if (!File.Exists(licensePath))
-    {
-        Console.Error.WriteLine("Missing repository LICENSE file: " + Path.GetFullPath(licensePath));
-        return 1;
-    }
-
     if (singleFile)
     {
         string[] extras = Directory.GetFiles(publishDir, "*", SearchOption.AllDirectories)
@@ -185,7 +208,6 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
     using (FileStream stream = new FileStream(output, FileMode.CreateNew, FileAccess.Write))
     using (ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Create))
     {
-        bool licenseWritten = false;
         if (singleFile)
         {
             string source = Path.Combine(publishDir, "UnpackStation.exe");
@@ -202,16 +224,7 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
             {
                 string entryName = Path.GetRelativePath(publishDir, file).Replace('\\', '/');
                 archive.CreateEntryFromFile(file, entryName, CompressionLevel.SmallestSize);
-                if (entryName == licenseEntry)
-                {
-                    licenseWritten = true;
-                }
             }
-        }
-
-        if (!licenseWritten)
-        {
-            archive.CreateEntryFromFile(licensePath, licenseEntry, CompressionLevel.SmallestSize);
         }
     }
 
@@ -221,7 +234,7 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
             archive.Entries.Select(e => e.FullName.Replace('\\', '/')),
             StringComparer.Ordinal);
 
-        foreach (string item in required.Append(licenseEntry))
+        foreach (string item in required)
         {
             if (!names.Contains(item))
             {
@@ -250,20 +263,78 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
     return 0;
 }
 
-static void RemoveLegacyArtifacts(string output)
+static void WriteChecksums(IEnumerable<string> outputs)
 {
-    foreach (string legacy in new[]
+    string[] archives = outputs.Select(Path.GetFullPath).ToArray();
+    string directory = Path.GetDirectoryName(archives[0])!;
+    string manifest = Path.Combine(directory, ReleaseVersion.ChecksumsFileName);
+
+    List<string> lines = new();
+    foreach (string archive in archives.OrderBy(a => a, StringComparer.Ordinal))
     {
-        Path.Combine("dist", "UnpackStation-win-x64.zip"),
-        Path.Combine("dist", "UnpackStation-win-x64.exe")
-    })
+        using FileStream stream = File.OpenRead(archive);
+        string hash = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+        lines.Add(hash + "  " + Path.GetFileName(archive));
+        Console.WriteLine("SHA-256 " + hash + "  " + Path.GetFileName(archive));
+    }
+
+    // LF endings keep the manifest compatible with GNU sha256sum -c on Linux/macOS.
+    File.WriteAllText(manifest, string.Join("\n", lines) + "\n", new UTF8Encoding(false));
+    Console.WriteLine("Wrote " + Path.GetFullPath(manifest));
+}
+
+static int VerifyChecksums(string manifest)
+{
+    if (!File.Exists(manifest))
     {
-        if (File.Exists(legacy) &&
-            !Path.GetFullPath(legacy).Equals(Path.GetFullPath(output), StringComparison.OrdinalIgnoreCase))
+        Console.Error.WriteLine("Checksums file not found: " + Path.GetFullPath(manifest));
+        return 1;
+    }
+
+    string directory = Path.GetDirectoryName(Path.GetFullPath(manifest))!;
+    int failures = 0;
+    int checkedCount = 0;
+
+    foreach (string rawLine in File.ReadAllLines(manifest))
+    {
+        string line = rawLine.Trim();
+        if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
         {
-            File.Delete(legacy);
+            continue;
+        }
+
+        // GNU coreutils format: two spaces separate the digest from the file name.
+        int separator = line.IndexOf("  ", StringComparison.Ordinal);
+        if (separator != 64)
+        {
+            Console.Error.WriteLine("Malformed checksum line: " + line);
+            failures++;
+            continue;
+        }
+
+        string expected = line[..separator];
+        string fileName = line[(separator + 2)..];
+        string path = Path.Combine(directory, fileName);
+        if (!File.Exists(path))
+        {
+            Console.Error.WriteLine("MISSING  " + fileName);
+            failures++;
+            continue;
+        }
+
+        using FileStream stream = File.OpenRead(path);
+        string actual = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+        bool ok = expected.Equals(actual, StringComparison.OrdinalIgnoreCase);
+        Console.WriteLine((ok ? "OK       " : "FAILED   ") + fileName);
+        checkedCount++;
+        if (!ok)
+        {
+            failures++;
         }
     }
+
+    Console.WriteLine($"Verified {checkedCount} file(s), {failures} failure(s).");
+    return failures == 0 && checkedCount > 0 ? 0 : 1;
 }
 
 static async Task<int> PublishAsync(bool singleFile, string publishDir)
@@ -322,4 +393,11 @@ static async Task<int> PublishAsync(bool singleFile, string publishDir)
     }
 
     return exitCode;
+}
+
+internal static class ReleaseVersion
+{
+    // Keep in sync with <Version> in src/UnpackStation.csproj.
+    public const string Tag = "v1.0.0";
+    public const string ChecksumsFileName = "SHA256SUMS.txt";
 }

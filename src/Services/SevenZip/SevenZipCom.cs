@@ -1,6 +1,5 @@
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using UnpackStation.Models;
 
 namespace UnpackStation.Services.SevenZip;
@@ -8,7 +7,6 @@ namespace UnpackStation.Services.SevenZip;
 internal static class HResults
 {
     internal const int SOk = 0;
-    internal const int SFalse = 1;
     internal const int EAbort = unchecked((int)0x80004004);
     internal const int EFail = unchecked((int)0x80004005);
 }
@@ -41,7 +39,6 @@ internal struct PropVariant
     [FieldOffset(8)] public short BoolValue;
     [FieldOffset(8)] public ushort UInt16Value;
     [FieldOffset(8)] public byte ByteValue;
-    [FieldOffset(8)] public FILETIME FileTimeValue;
 
     public bool AsBool() => Vt == VtBool && BoolValue != 0;
 
@@ -310,7 +307,6 @@ internal sealed class ExtractCallback : IArchiveExtractCallback, IDisposable
     internal List<string> Errors { get; } = new();
     internal List<string> WrittenFiles { get; } = new();
     internal bool WrongPassword { get; private set; }
-    internal ExtractionBudget Budget => _budget;
 
     internal ExtractCallback(
         IReadOnlyDictionary<uint, string> targets,

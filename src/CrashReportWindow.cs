@@ -119,6 +119,7 @@ public sealed class CrashReportWindow : Wpf.Ui.Controls.FluentWindow
         return $"""
             Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss}
             Program: UnpackStation (.NET 10 / WPF x64)
+            Version: {AppVersion.Tag}
             System: {Environment.OSVersion.VersionString}
             Source: {source}
             Crash log: {logPath}

@@ -125,6 +125,7 @@
   <data name="Crash_OKButton" xml:space="preserve"><value>确定</value></data>
 
   <data name="About_Title" xml:space="preserve"><value>关于 UnpackStation</value></data>
+  <data name="About_Version" xml:space="preserve"><value>版本 {0}</value></data>
   <data name="About_Description" xml:space="preserve"><value>无需运行安装程序，即可将安装包解包到指定目录。</value></data>
   <data name="About_ProjectTitle" xml:space="preserve"><value>UnpackStation 许可（MIT）</value></data>
   <data name="About_ProjectLicense" xml:space="preserve"><value>UnpackStation 采用 MIT 许可。Copyright (c) 2026 ciphersaw。随附的 LICENSE 文件包含完整文本。</value></data>

@@ -39,7 +39,7 @@ internal static class DefaultOutputResolver
             return new DefaultOutputPlan(
                 string.Empty,
                 new[] { $"Cannot compute the default output directory: {ex.Message}" },
-                new PackageInspectionInfo { Decision = "Unavailable", Warning = ex.Message });
+                new PackageInspectionInfo { Warning = ex.Message });
         }
 
         try
@@ -58,7 +58,6 @@ internal static class DefaultOutputResolver
                     new PackageInspectionInfo
                     {
                         Format = FormatFromExtension(fullPath),
-                        Decision = "Kept source directory",
                         Warning = "Source file is at a drive root"
                     });
             }
@@ -80,7 +79,6 @@ internal static class DefaultOutputResolver
                 notes,
                 new PackageInspectionInfo
                 {
-                    Decision = "Kept source directory",
                     Warning = "Unsupported package type"
                 });
         }
@@ -92,7 +90,6 @@ internal static class DefaultOutputResolver
                 notes,
                 new PackageInspectionInfo
                 {
-                    Decision = "Kept source directory",
                     Warning = ex.Message
                 });
         }
@@ -111,7 +108,6 @@ internal static class DefaultOutputResolver
                 {
                     Format = "MSI",
                     Engine = "msiexec /a",
-                    Decision = "Kept source directory",
                     Warning = "Install location could not be read"
                 });
         }
@@ -136,7 +132,7 @@ internal static class DefaultOutputResolver
         return new DefaultOutputPlan(
             decision,
             notes,
-            BuildInfo("MSI", "msiexec /a", null, info.LeafName, info.Template, info.Origin, fallback, decision, reason),
+            BuildInfo("MSI", "msiexec /a", null, info.Template, fallback, decision, reason),
             leafName);
     }
 
@@ -157,7 +153,6 @@ internal static class DefaultOutputResolver
                 {
                     Format = FormatFromExtension(sourcePath),
                     Engine = "7z.dll",
-                    Decision = "Kept source directory",
                     Warning = "Layout probe failed (unsupported or unreadable package)"
                 });
         }
@@ -172,13 +167,11 @@ internal static class DefaultOutputResolver
         // Prefer the package's own top-level directory; only when there is none do we look for
         // the application name reported by the installer itself before falling back to the file name.
         string? leaf;
-        string? topLevel = null;
         string? detectedName = null;
         string? detectedOrigin = null;
         if (layout.HasSingleTopLevelDirectory && !string.IsNullOrWhiteSpace(layout.TopLevelName))
         {
             leaf = layout.TopLevelName;
-            topLevel = leaf;
             notes.Add($"The package already has a single top-level directory {leaf}\\; its contents will be placed directly into the output directory during extraction");
         }
         else
@@ -214,7 +207,7 @@ internal static class DefaultOutputResolver
         return new DefaultOutputPlan(
             decision,
             notes,
-            BuildInfo(format, engine, layout.InspectedEntryCount.ToString("N0"), topLevel, detectedName, detectedOrigin, fallback, decision, reason),
+            BuildInfo(format, engine, layout.InspectedEntryCount.ToString("N0"), detectedName, fallback, decision, reason),
             leafName);
     }
 
@@ -222,9 +215,7 @@ internal static class DefaultOutputResolver
         string format,
         string engine,
         string? entryCount,
-        string? topLevelFolder,
         string? installPath,
-        string? installOrigin,
         string fallback,
         string decision,
         string reason)
@@ -235,10 +226,7 @@ internal static class DefaultOutputResolver
             Format = format,
             Engine = engine,
             EntryCount = entryCount,
-            TopLevelFolder = topLevelFolder,
             InstallPath = installPath,
-            InstallOrigin = installOrigin,
-            Decision = addedLayer ? $"Added layer: {Path.GetFileName(decision)}" : "Kept source directory",
             Warning = addedLayer ? null : reason
         };
     }

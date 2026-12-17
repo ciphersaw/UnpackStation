@@ -125,6 +125,7 @@
   <data name="Crash_OKButton" xml:space="preserve"><value>OK</value></data>
 
   <data name="About_Title" xml:space="preserve"><value>About UnpackStation</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="About_Description" xml:space="preserve"><value>Extracts installer packages to a chosen directory without running the installer.</value></data>
   <data name="About_ProjectTitle" xml:space="preserve"><value>UnpackStation License (MIT)</value></data>
   <data name="About_ProjectLicense" xml:space="preserve"><value>UnpackStation is licensed under the MIT License. Copyright (c) 2026 ciphersaw. The shipped LICENSE file contains the full text.</value></data>

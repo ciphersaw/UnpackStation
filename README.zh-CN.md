@@ -7,6 +7,7 @@
 便携式 WPF 工具，支持 Inno Setup、MSI、NSIS、CAB SFX 和压缩包；无需安装、
 无需管理员权限，解包出的内容绝不会被执行。
 
+[![release](https://img.shields.io/github/v/release/ciphersaw/UnpackStation?style=flat-square)](https://github.com/ciphersaw/UnpackStation/releases)
 [![平台：Windows x64](https://img.shields.io/badge/Platform-Windows_x64-0078D6?style=flat-square&logo=windows&logoColor=white)](#构建运行测试与发布)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![便携](https://img.shields.io/badge/Portable-self--contained-2EA44F?style=flat-square)](#构建运行测试与发布)
@@ -171,14 +172,21 @@ dotnet test UnpackStation.sln -c Debug
 
 ### `dotnet publish` —— 生成发布包
 
-支持两种自包含的 win-x64 发布。`PackRelease.cs` 会发布并打包到 `dist/` 下的 zip，
-每个 zip 的根目录都包含 `UnpackStation.exe`。
+支持两种自包含的 win-x64 发布。`PackRelease.cs` 会发布并打包到 `dist/` 下的 zip。
 
 | 模式 | 命令 | 产物 |
 |---|---|---|
-| 便携版（默认） | `dotnet run PackRelease.cs` | `dist/UnpackStation-win-x64-portable.zip` |
-| 单 exe | `dotnet run PackRelease.cs -- --mode single` | `dist/UnpackStation-win-x64-single.zip` |
+| 便携版（默认） | `dotnet run PackRelease.cs` | `dist/UnpackStation-v1.0.0-win-x64-portable.zip` |
+| 单 exe | `dotnet run PackRelease.cs -- --mode single` | `dist/UnpackStation-v1.0.0-win-x64-single.zip` |
 | 两者 | `dotnet run PackRelease.cs -- --mode all` | 上述两个 zip |
+
+每次打包都会在 `dist/` 生成 `SHA256SUMS.txt`，记录本次产物各 zip 的 SHA-256 摘要，
+采用 GNU `sha256sum -c` 兼容格式。在 `dist/` 目录下即可校验下载完整性：
+
+```bash
+sha256sum -c SHA256SUMS.txt        # Linux / macOS / Git Bash
+dotnet run PackRelease.cs -- --verify   # 无需外部工具
+```
 
 `--single-file` 和 `--all` 分别是 `--mode single` 和 `--mode all` 的别名。每种模式都会
 先删除旧输出，再重新发布到 `publish-portable/` 或 `publish-single/`，确保 zip 中不会混入

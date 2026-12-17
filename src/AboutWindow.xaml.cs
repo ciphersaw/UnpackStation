@@ -1,4 +1,5 @@
 using System.Windows;
+using UnpackStation.Localization;
 
 namespace UnpackStation;
 
@@ -8,6 +9,7 @@ public partial class AboutWindow : Wpf.Ui.Controls.FluentWindow
     public AboutWindow()
     {
         InitializeComponent();
+        VersionTextBlock.Text = LanguageText.Get("About_Version", AppVersion.Tag);
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

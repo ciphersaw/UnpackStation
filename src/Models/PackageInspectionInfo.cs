@@ -10,9 +10,6 @@ public sealed record PackageInspectionInfo
     public string Format { get; init; } = "—";
     public string Engine { get; init; } = "—";
     public string? EntryCount { get; init; }
-    public string? TopLevelFolder { get; init; }
     public string? InstallPath { get; init; }
-    public string? InstallOrigin { get; init; }
-    public string Decision { get; init; } = "—";
     public string? Warning { get; init; }
 }

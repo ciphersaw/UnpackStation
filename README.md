@@ -7,6 +7,7 @@
 Portable WPF tool for Inno Setup, MSI, NSIS, CAB SFX and archives — no installation,
 no admin rights, nothing extracted is ever executed.
 
+[![release](https://img.shields.io/github/v/release/ciphersaw/UnpackStation?style=flat-square)](https://github.com/ciphersaw/UnpackStation/releases)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows_x64-0078D6?style=flat-square&logo=windows&logoColor=white)](#build-run-test-and-publish)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![Portable](https://img.shields.io/badge/Portable-self--contained-2EA44F?style=flat-square)](#build-run-test-and-publish)
@@ -200,14 +201,21 @@ described under **Tests** below.
 ### `dotnet publish` -- produce the release
 
 Two self-contained win-x64 releases are supported. `PackRelease.cs` publishes and
-packages them into zips under `dist/`; each zip contains `UnpackStation.exe` at the
-root.
+packages them into zips under `dist/`.
 
 | Mode | Command | Artifact |
 |---|---|---|
-| Portable (default) | `dotnet run PackRelease.cs` | `dist/UnpackStation-win-x64-portable.zip` |
-| Single exe | `dotnet run PackRelease.cs -- --mode single` | `dist/UnpackStation-win-x64-single.zip` |
+| Portable (default) | `dotnet run PackRelease.cs` | `dist/UnpackStation-v1.0.0-win-x64-portable.zip` |
+| Single exe | `dotnet run PackRelease.cs -- --mode single` | `dist/UnpackStation-v1.0.0-win-x64-single.zip` |
 | Both | `dotnet run PackRelease.cs -- --mode all` | both zips above |
+
+Every packaging run writes `dist/SHA256SUMS.txt` with the SHA-256 digest of each
+archive it produced, in GNU `sha256sum -c` format. Verify a download from `dist/`:
+
+```bash
+sha256sum -c SHA256SUMS.txt        # Linux / macOS / Git Bash
+dotnet run PackRelease.cs -- --verify   # no external tools required
+```
 
 `--single-file` and `--all` are aliases for `--mode single` and `--mode all`. Each mode
 always republishes into `publish-portable/` or `publish-single/`, deleting any previous
