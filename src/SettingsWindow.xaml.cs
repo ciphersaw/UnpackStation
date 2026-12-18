@@ -21,7 +21,18 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        IsClosing = !e.Cancel;
+        if (e.Cancel)
+        {
+            return;
+        }
+
+        IsClosing = true;
+
+        // WPF breaks the owner focus chain when a modal dialog (About) was opened
+        // from this owned window and then closed: closing this window can leave the
+        // main window deactivated and behind other apps. Activate the owner before
+        // this window disappears so the foreground window is already correct.
+        Owner?.Activate();
     }
 
     /// <summary>Flushes the typed path when the window is closed with Esc or the title bar button (no focus change).</summary>

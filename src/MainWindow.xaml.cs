@@ -40,7 +40,9 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             ThemeService.Instance.ThemeChanged -= OnThemeChanged;
             _viewModel.Dispose();
         };
-        // The main window is already the active window when this fires, so focus stays here after the settings window closes.
+        // Activating the main window dismisses the non-modal settings window.
+        // SettingsWindow.OnClosing activates its owner, so this handler does not
+        // need to restore focus itself and must not close a window already closing.
         Activated += (_, _) =>
         {
             if (_settingsWindow is { IsLoaded: true, IsClosing: false } window)
