@@ -137,7 +137,7 @@ if ($parts -notcontains $sdk) {
 ## 构建、运行、测试与发布
 
 以下命令均在仓库根目录执行，并假设 `.NET 10 SDK` 已作为 `dotnet` 可用（见上面的
-**前置条件**）。默认构建会把 `engines/` 复制到 exe 旁边；单文件发布则会嵌入引擎。
+**前置条件**）。松散模式构建会把 `engines/` 复制到 exe 旁边；捆绑模式发布则会嵌入引擎。
 `EngineFiles` 同时支持这两种布局。
 
 ### `dotnet run` —— 开发并启动
@@ -176,9 +176,9 @@ dotnet test UnpackStation.sln -c Debug
 
 | 模式 | 命令 | 产物 |
 |---|---|---|
-| 便携版（默认） | `dotnet run PackRelease.cs` | `dist/UnpackStation-v1.0.0-win-x64-portable.zip` |
-| 单 exe | `dotnet run PackRelease.cs -- --mode single` | `dist/UnpackStation-v1.0.0-win-x64-single.zip` |
-| 两者 | `dotnet run PackRelease.cs -- --mode all` | 上述两个 zip |
+| 两者（默认） | `dotnet run PackRelease.cs` | 下面两个 zip |
+| 捆绑模式 | `dotnet run PackRelease.cs -- --mode bundled` | `dist/UnpackStation-v1.0.0-win-x64-bundled.zip` |
+| 松散模式 | `dotnet run PackRelease.cs -- --mode loose` | `dist/UnpackStation-v1.0.0-win-x64-loose.zip` |
 
 每次打包都会在 `dist/` 生成 `SHA256SUMS.txt`，记录本次产物各 zip 的 SHA-256 摘要，
 采用 GNU `sha256sum -c` 兼容格式。在 `dist/` 目录下即可校验下载完整性：
@@ -188,21 +188,15 @@ sha256sum -c SHA256SUMS.txt        # Linux / macOS / Git Bash
 dotnet run PackRelease.cs -- --verify   # 无需外部工具
 ```
 
-`--single-file` 和 `--all` 分别是 `--mode single` 和 `--mode all` 的别名。每种模式都会
-先删除旧输出，再重新发布到 `publish-portable/` 或 `publish-single/`，确保 zip 中不会混入
-过期的可执行文件。自定义发布目录必须已经存在，并按原样打包。`--mode all` 对两种布局
-都使用默认路径。若要覆盖单一布局的路径：
+`--bundled`、`--loose` 和 `--all` 分别是 `--mode bundled`、`--mode loose` 和 `--mode all`
+的别名。每次运行都会从源码重新发布到 `publish-bundled/` 或 `publish-loose/`，先删除旧
+输出，确保 zip 中不会混入过期的可执行文件。路径固定，脚本不接受发布目录或输出路径参数。
 
-```bash
-dotnet run PackRelease.cs -- --mode portable <publishDir> <outputZip>
-dotnet run PackRelease.cs -- --mode single <publishDir> <outputZip>
-```
-
-便携版中，`7z.dll` 和 `innoextract.exe` 保留在 exe 旁边的 `engines/...` 下，可按其许可
-替换。单 exe 版会将其内嵌，首次使用时释放到
+松散模式中，`7z.dll` 和 `innoextract.exe` 保留在 exe 旁边的 `engines/...` 下，可按其许可
+替换。捆绑模式会将其内嵌，首次使用时释放到
 `%LOCALAPPDATA%\UnpackStation\runtime\<hash>\engines\...`，通过 SHA-256 校验，后续运行
 会复用。由于只提供 x64 引擎，项目固定使用 `<PlatformTarget>x64</PlatformTarget>`。
-`dist/`、`publish-portable/` 和 `publish-single/` 是构建产物，已被 git 忽略。
+`dist/`、`publish-bundled/` 和 `publish-loose/` 是构建产物，已被 git 忽略。
 
 ## 测试
 

@@ -7,7 +7,7 @@ namespace UnpackStation.Services;
 
 /// <summary>
 /// Locates the bundled extraction engines in both supported layouts:
-/// portable publish (files beside the exe) and single-exe publish (resources embedded in the exe).
+/// loose publish (files beside the exe) and bundled publish (resources embedded in the exe).
 /// </summary>
 internal static class EngineFiles
 {
@@ -47,8 +47,8 @@ internal static class EngineFiles
 
     private static string ResolveRoot()
     {
-        // Tests may only ship 7z.dll; a single published app ships neither.
-        // Either engine beside the exe identifies the portable layout.
+        // Tests may only ship 7z.dll; a bundled published app ships neither.
+        // Either engine beside the exe identifies the loose layout.
         if (RequiredExternalFiles.Any(relative => File.Exists(
                 Path.Combine(AppContext.BaseDirectory, relative.Replace('/', Path.DirectorySeparatorChar)))))
         {

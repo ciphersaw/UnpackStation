@@ -35,7 +35,7 @@
   </ItemGroup>
 
   <!--
-    Default layout: engines stay next to the exe and can be replaced by users.
+    Loose layout: engines stay next to the exe and can be replaced by users.
     EngineFiles resolves them from AppContext.BaseDirectory in this mode.
   -->
   <ItemGroup Condition="'$(EmbedEngines)' != 'true'">
@@ -45,7 +45,7 @@
   </ItemGroup>
 
   <!--
-    Single-exe layout: the same bytes are embedded as resources and released by
+    Bundled layout: the same bytes are embedded as resources and released by
     EngineFiles into %LOCALAPPDATA%\UnpackStation\runtime\<hash> on first use.
     They are not copied beside the exe in this mode.
   -->

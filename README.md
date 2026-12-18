@@ -159,8 +159,8 @@ by its full path in every command below, for example
 ## Build, run, test and publish
 
 All commands below are run from the repository root and assume the .NET 10 SDK is
-available as `dotnet` (see **Prerequisites** above). Default builds copy `engines/`
-beside the exe; the single-exe release embeds the engines instead. `EngineFiles` resolves
+available as `dotnet` (see **Prerequisites** above). Loose builds copy `engines/`
+beside the exe; the bundled release embeds the engines instead. `EngineFiles` resolves
 both layouts.
 
 ### `dotnet run` -- develop and launch
@@ -205,9 +205,9 @@ packages them into zips under `dist/`.
 
 | Mode | Command | Artifact |
 |---|---|---|
-| Portable (default) | `dotnet run PackRelease.cs` | `dist/UnpackStation-v1.0.0-win-x64-portable.zip` |
-| Single exe | `dotnet run PackRelease.cs -- --mode single` | `dist/UnpackStation-v1.0.0-win-x64-single.zip` |
-| Both | `dotnet run PackRelease.cs -- --mode all` | both zips above |
+| Both (default) | `dotnet run PackRelease.cs` | both zips below |
+| Bundled | `dotnet run PackRelease.cs -- --mode bundled` | `dist/UnpackStation-v1.0.0-win-x64-bundled.zip` |
+| Loose | `dotnet run PackRelease.cs -- --mode loose` | `dist/UnpackStation-v1.0.0-win-x64-loose.zip` |
 
 Every packaging run writes `dist/SHA256SUMS.txt` with the SHA-256 digest of each
 archive it produced, in GNU `sha256sum -c` format. Verify a download from `dist/`:
@@ -217,23 +217,17 @@ sha256sum -c SHA256SUMS.txt        # Linux / macOS / Git Bash
 dotnet run PackRelease.cs -- --verify   # no external tools required
 ```
 
-`--single-file` and `--all` are aliases for `--mode single` and `--mode all`. Each mode
-always republishes into `publish-portable/` or `publish-single/`, deleting any previous
-output first, so a zip can never contain a stale executable. A custom publish directory
-must already exist and is packaged as-is. `--mode all` uses the default paths for both
-layouts. To override paths in a single layout:
+`--bundled`, `--loose` and `--all` are aliases for `--mode bundled`, `--mode loose` and
+`--mode all`. Each run republishes from source into `publish-bundled/` or `publish-loose/`,
+deleting any previous output first, so a zip can never contain a stale executable. Paths are
+fixed; the script takes no publish or output path arguments.
 
-```bash
-dotnet run PackRelease.cs -- --mode portable <publishDir> <outputZip>
-dotnet run PackRelease.cs -- --mode single <publishDir> <outputZip>
-```
-
-In the portable layout, `7z.dll` and `innoextract.exe` stay under `engines/...` beside
-the exe and can be replaced as their licenses allow. In the single-exe layout they are
+In the loose layout, `7z.dll` and `innoextract.exe` stay under `engines/...` beside
+the exe and can be replaced as their licenses allow. In the bundled layout they are
 embedded and released on first use to
 `%LOCALAPPDATA%\UnpackStation\runtime\<hash>\engines\...`, verified by SHA-256 and reused
 by later runs. Only x64 engines are shipped, so the project is pinned to
-`<PlatformTarget>x64</PlatformTarget>`. `dist/`, `publish-portable/` and `publish-single/`
+`<PlatformTarget>x64</PlatformTarget>`. `dist/`, `publish-bundled/` and `publish-loose/`
 are build output and are ignored by git.
 
 ## Tests

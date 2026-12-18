@@ -1,20 +1,17 @@
 // Package the published UnpackStation output into distributable zips.
 //
 // Usage (from the repository root):
-//   dotnet run PackRelease.cs                              # publish-portable -> zip
-//   dotnet run PackRelease.cs -- --mode single             # publish-single -> zip
-//   dotnet run PackRelease.cs -- --mode all                # both zips
-//   dotnet run PackRelease.cs -- --mode portable <dir> <zip>
-//   dotnet run PackRelease.cs -- --mode single <dir> <zip>
+//   dotnet run PackRelease.cs                       # both zips (default)
+//   dotnet run PackRelease.cs -- --mode bundled     # bundled zip only
+//   dotnet run PackRelease.cs -- --mode loose       # loose zip only
 //   dotnet run PackRelease.cs -- --verify [SHA256SUMS file]
 //
-// --mode accepts portable|single|all. --single-file and --all are aliases.
-// The default publish directories are always rebuilt from source, so a zip never
-// contains a stale executable; a caller-supplied directory must already exist and
-// is packaged as-is.
-// Uses only the .NET SDK that builds this project: no 7-Zip, no PowerShell
+// --mode accepts bundled|loose|all and defaults to all. --bundled, --loose and --all
+// are aliases for --mode bundled, --mode loose and --mode all.
+// Publish directories are always rebuilt from source, so a zip never contains a stale
+// executable. Uses only the .NET SDK that builds this project: no 7-Zip, no PowerShell
 // script execution policy, no third-party tool and no machine-specific path.
-// Output archives are named with the release tag (e.g. UnpackStation-v1.0.0-win-x64-portable.zip).
+// Output archives are named with the release tag (e.g. UnpackStation-v1.0.0-win-x64-bundled.zip).
 // Each run writes a SHA256SUMS.txt beside the archives; --verify checks a set of
 // archives against that manifest (GNU `sha256sum -c` format).
 
@@ -27,7 +24,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
-string mode = "portable";
+string mode = "all";
 bool verify = false;
 List<string> positional = new();
 
@@ -38,7 +35,7 @@ for (int i = 0; i < args.Length; i++)
     {
         if (i + 1 >= args.Length)
         {
-            Console.Error.WriteLine("--mode requires a value: portable, single or all.");
+            Console.Error.WriteLine("--mode requires a value: bundled, loose or all.");
             return 1;
         }
 
@@ -48,9 +45,13 @@ for (int i = 0; i < args.Length; i++)
     {
         mode = arg["--mode=".Length..];
     }
-    else if (arg.Equals("--single-file", StringComparison.OrdinalIgnoreCase))
+    else if (arg.Equals("--bundled", StringComparison.OrdinalIgnoreCase))
     {
-        mode = "single";
+        mode = "bundled";
+    }
+    else if (arg.Equals("--loose", StringComparison.OrdinalIgnoreCase))
+    {
+        mode = "loose";
     }
     else if (arg.Equals("--all", StringComparison.OrdinalIgnoreCase))
     {
@@ -68,65 +69,61 @@ for (int i = 0; i < args.Length; i++)
 
 if (verify)
 {
+    if (positional.Count > 1)
+    {
+        Console.Error.WriteLine("Too many arguments. Expected: --verify [SHA256SUMS file]");
+        return 1;
+    }
+
     string manifest = positional.Count > 0
         ? positional[0]
         : Path.Combine("dist", ReleaseVersion.ChecksumsFileName);
     return VerifyChecksums(manifest);
 }
 
+if (positional.Count > 0)
+{
+    Console.Error.WriteLine("Unexpected argument '" + positional[0] + "'. This script uses fixed publish directories and output paths.");
+    return 1;
+}
+
 bool all = mode.Equals("all", StringComparison.OrdinalIgnoreCase);
-bool singleFile = mode.Equals("single", StringComparison.OrdinalIgnoreCase);
-bool portable = mode.Equals("portable", StringComparison.OrdinalIgnoreCase);
-if (!all && !singleFile && !portable)
+bool bundled = mode.Equals("bundled", StringComparison.OrdinalIgnoreCase);
+bool loose = mode.Equals("loose", StringComparison.OrdinalIgnoreCase);
+if (!all && !bundled && !loose)
 {
-    Console.Error.WriteLine("Unknown mode '" + mode + "'. Use --mode portable, --mode single or --mode all.");
+    Console.Error.WriteLine("Unknown mode '" + mode + "'. Use --mode bundled, --mode loose or --mode all.");
     return 1;
 }
 
-if (all && positional.Count > 0)
-{
-    Console.Error.WriteLine("--mode all uses default publish directories and does not accept custom paths.");
-    return 1;
-}
-
-if (!all && positional.Count > 2)
-{
-    Console.Error.WriteLine("Too many arguments. Expected: [--mode portable|single] [publishDir] [outputZip]");
-    return 1;
-}
-
-string portablePublishDir = "publish-portable";
-string singlePublishDir = "publish-single";
-string portableOutput = Path.Combine("dist", $"UnpackStation-{ReleaseVersion.Tag}-win-x64-portable.zip");
-string singleOutput = Path.Combine("dist", $"UnpackStation-{ReleaseVersion.Tag}-win-x64-single.zip");
+string loosePublishDir = "publish-loose";
+string bundledPublishDir = "publish-bundled";
+string looseOutput = Path.Combine("dist", $"UnpackStation-{ReleaseVersion.Tag}-win-x64-loose.zip");
+string bundledOutput = Path.Combine("dist", $"UnpackStation-{ReleaseVersion.Tag}-win-x64-bundled.zip");
 
 if (all)
 {
-    Console.WriteLine("Mode: all (portable + single)");
-    int portableExitCode = await PackageAsync(false, portablePublishDir, portableOutput, autoPublish: true);
-    if (portableExitCode != 0)
+    Console.WriteLine("Mode: all (bundled + loose)");
+    int bundledExitCode = await PackageAsync(true, bundledPublishDir, bundledOutput);
+    if (bundledExitCode != 0)
     {
-        return portableExitCode;
+        return bundledExitCode;
     }
 
-    int singleExitCode = await PackageAsync(true, singlePublishDir, singleOutput, autoPublish: true);
-    if (singleExitCode != 0)
+    int looseExitCode = await PackageAsync(false, loosePublishDir, looseOutput);
+    if (looseExitCode != 0)
     {
-        return singleExitCode;
+        return looseExitCode;
     }
 
-    WriteChecksums(new[] { portableOutput, singleOutput });
+    WriteChecksums(new[] { bundledOutput, looseOutput });
     return 0;
 }
 
-string publishDir = positional.Count > 0
-    ? positional[0]
-    : singleFile ? singlePublishDir : portablePublishDir;
-string output = positional.Count > 1
-    ? positional[1]
-    : singleFile ? singleOutput : portableOutput;
+string publishDir = bundled ? bundledPublishDir : loosePublishDir;
+string output = bundled ? bundledOutput : looseOutput;
 
-int exitCode = await PackageAsync(singleFile, publishDir, output, autoPublish: positional.Count == 0);
+int exitCode = await PackageAsync(bundled, publishDir, output);
 if (exitCode != 0)
 {
     return exitCode;
@@ -135,11 +132,11 @@ if (exitCode != 0)
 WriteChecksums(new[] { output });
 return 0;
 
-static async Task<int> PackageAsync(bool singleFile, string publishDir, string output, bool autoPublish)
+static async Task<int> PackageAsync(bool bundled, string publishDir, string output)
 {
-    Console.WriteLine("Mode: " + (singleFile ? "single-file exe zip" : "portable folder zip"));
+    Console.WriteLine("Mode: " + (bundled ? "bundled zip" : "loose zip"));
 
-    string[] required = singleFile
+    string[] required = bundled
         ? new[] { "UnpackStation.exe" }
         : new[]
         {
@@ -150,29 +147,19 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
             "engines/innoextract/x64/innoextract.exe"
         };
 
-    // The default publish directories are always rebuilt from source. Reusing an existing
-    // directory would silently package a stale executable, for example one that still carries
-    // the previous application icon. A caller-supplied publish directory is never auto-generated:
-    // its layout is the caller's responsibility.
-    if (autoPublish)
+    // Always rebuild from source: reusing an existing directory could silently package
+    // a stale executable, for example one that still carries the previous application icon.
+    if (Directory.Exists(publishDir))
     {
-        if (Directory.Exists(publishDir))
-        {
-            Console.WriteLine("Removing previous publish output: " + Path.GetFullPath(publishDir));
-            Directory.Delete(publishDir, recursive: true);
-        }
-
-        Console.WriteLine("Publishing " + (singleFile ? "single-file" : "portable") + " build …");
-        int publishExitCode = await PublishAsync(singleFile, publishDir);
-        if (publishExitCode != 0)
-        {
-            return publishExitCode;
-        }
+        Console.WriteLine("Removing previous publish output: " + Path.GetFullPath(publishDir));
+        Directory.Delete(publishDir, recursive: true);
     }
-    else if (!Directory.Exists(publishDir))
+
+    Console.WriteLine("Publishing " + (bundled ? "bundled" : "loose") + " build …");
+    int publishExitCode = await PublishAsync(bundled, publishDir);
+    if (publishExitCode != 0)
     {
-        Console.Error.WriteLine("Publish directory not found: " + Path.GetFullPath(publishDir));
-        return 1;
+        return publishExitCode;
     }
 
     foreach (string item in required)
@@ -185,7 +172,7 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
         }
     }
 
-    if (singleFile)
+    if (bundled)
     {
         string[] extras = Directory.GetFiles(publishDir, "*", SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(publishDir, file).Replace('\\', '/'))
@@ -193,7 +180,7 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
             .ToArray();
         if (extras.Length > 0)
         {
-            Console.WriteLine("Warning: single-file publish contains extra files: " + string.Join(", ", extras.Take(8)));
+            Console.WriteLine("Warning: bundled publish contains extra files: " + string.Join(", ", extras.Take(8)));
         }
     }
 
@@ -208,7 +195,7 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
     using (FileStream stream = new FileStream(output, FileMode.CreateNew, FileAccess.Write))
     using (ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Create))
     {
-        if (singleFile)
+        if (bundled)
         {
             string source = Path.Combine(publishDir, "UnpackStation.exe");
             archive.CreateEntryFromFile(source, "UnpackStation.exe", CompressionLevel.SmallestSize);
@@ -245,8 +232,8 @@ static async Task<int> PackageAsync(bool singleFile, string publishDir, string o
 
         if (names.Any(n =>
                 n.StartsWith("publish/", StringComparison.Ordinal) ||
-                n.StartsWith("publish-portable/", StringComparison.Ordinal) ||
-                n.StartsWith("publish-single/", StringComparison.Ordinal)))
+                n.StartsWith("publish-loose/", StringComparison.Ordinal) ||
+                n.StartsWith("publish-bundled/", StringComparison.Ordinal)))
         {
             Console.Error.WriteLine("Archive contains an unexpected publish directory prefix.");
             return 1;
@@ -337,7 +324,7 @@ static int VerifyChecksums(string manifest)
     return failures == 0 && checkedCount > 0 ? 0 : 1;
 }
 
-static async Task<int> PublishAsync(bool singleFile, string publishDir)
+static async Task<int> PublishAsync(bool bundled, string publishDir)
 {
     string dotnet = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet";
     ProcessStartInfo startInfo = new(dotnet)
@@ -359,7 +346,7 @@ static async Task<int> PublishAsync(bool singleFile, string publishDir)
     startInfo.ArgumentList.Add("-o");
     startInfo.ArgumentList.Add(publishDir);
 
-    if (singleFile)
+    if (bundled)
     {
         startInfo.ArgumentList.Add("-p:PublishSingleFile=true");
         startInfo.ArgumentList.Add("-p:IncludeNativeLibrariesForSelfExtract=true");
